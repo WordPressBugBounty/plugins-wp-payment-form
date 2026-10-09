@@ -208,8 +208,7 @@ class InvoiceTemplate extends TemplateManager
             </tr>
         </table>
         <hr />
-        <?php //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-        <div class="receipt_upper_text"><?php echo Arr::get($settings, 'invoice_upper_text'); ?></div>
+        <div class="receipt_upper_text"><?php echo wp_kses_post(Arr::get($settings, 'invoice_upper_text')); ?></div>
 
         <div class="invoice_lines"><?php echo wp_kses_post(Arr::get($settings, 'invoice_lines')); ?></div>
 

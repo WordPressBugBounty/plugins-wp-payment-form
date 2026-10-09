@@ -168,12 +168,12 @@ class Stripe
     {
         if (isset($formData['__stripe_billing_address_json'])) {
             $billingAddressDetails = $formData['__stripe_billing_address_json'];
-            $inputItems['__checkout_billing_address_details'] = json_decode($billingAddressDetails, true);
+            $inputItems['__checkout_billing_address_details'] = map_deep(json_decode($billingAddressDetails, true), 'sanitize_text_field');
         }
 
         if (isset($formData['__stripe_shipping_address_json'])) {
             $shippingAddressDetails = $formData['__stripe_shipping_address_json'];
-            $inputItems['__checkout_shipping_address_details'] = json_decode($shippingAddressDetails, true);
+            $inputItems['__checkout_shipping_address_details'] = map_deep(json_decode($shippingAddressDetails, true), 'sanitize_text_field');
         }
 
         return $inputItems;
@@ -203,7 +203,7 @@ class Stripe
         if (!empty($fomattedData['__stripe_phone'])) {
             $parsed['__stripe_phone'] = array(
                 'label' => __('Phone', 'wp-payment-form'),
-                'value' => $fomattedData['__stripe_phone'],
+                'value' => esc_html($fomattedData['__stripe_phone']),
                 'type' => '__stripe_phone'
             );
         }
@@ -212,7 +212,7 @@ class Stripe
         if (!empty($fomattedData['__stripe_name'])) {
             $parsed['__stripe_name'] = array(
                 'label' => __('Name on Card', 'wp-payment-form'),
-                'value' => $fomattedData['__stripe_name'],
+                'value' => esc_html($fomattedData['__stripe_name']),
                 'type' => '__stripe_name'
             );
         }

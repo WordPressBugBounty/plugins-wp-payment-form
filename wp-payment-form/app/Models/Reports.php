@@ -68,7 +68,7 @@ class Reports extends Model
                 "total_paid" => floatval($value["total_paid"]) / 100,
                 "submissions" => $value["submissions"]
             );
-            $customerProfiles[$email]['name'] = $value["customer_name"];
+            $customerProfiles[$email]['name'] = esc_html($value["customer_name"]);
             $customerProfiles[$email]['avatar'] = get_avatar_url($email);
             $customerProfiles[$email]['count'] += intval($value['submissions']);
         }
@@ -336,7 +336,7 @@ class Reports extends Model
                         "total_paid" => floatval($value["total_paid"]) / 100,
                         "submissions" => $value["submissions"]
                     );
-                    $customerProfiles[$email]['name'] = $value["customer_name"];
+                    $customerProfiles[$email]['name'] = esc_html($value["customer_name"]);
                     $customerProfiles[$email]['avatar'] = get_avatar_url($email);
                     $customerProfiles[$email]['count'] += intval($value['submissions']);
                 }
@@ -365,7 +365,7 @@ class Reports extends Model
                 "total_paid" => floatval($value["total_paid"]) / 100,
                 "submissions" => $value["submissions"]
             );
-            $customerProfiles[$email]['name'] = $value["customer_name"];
+            $customerProfiles[$email]['name'] = esc_html($value["customer_name"]);
             $customerProfiles[$email]['count'] += intval($value['submissions']);
 
         }

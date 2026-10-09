@@ -483,7 +483,7 @@ class SubmissionController extends Controller
 
         $newStatus = $this->request->newStatus;
         $statusTobeUpdated = Arr::get($newStatus, 'status');
-        $note = Arr::get($newStatus, 'note');
+        $note = sanitize_textarea_field(Arr::get($newStatus, 'note', ''));
         $transactionId = Arr::get($subscription_payment, 'id');
 
 

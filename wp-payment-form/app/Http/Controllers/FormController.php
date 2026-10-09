@@ -9,6 +9,7 @@ use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\App\Services\GlobalTools;
 use WPPayForm\App\Models\Meta;
 use WPPayForm\App\Modules\Builder\Render;
+use WPPayForm\Framework\Support\Arr;
 
 class FormController extends Controller
 {
@@ -337,7 +338,7 @@ class FormController extends Controller
                 'type' => 'failed',
                 'created_by' => 'Paymattic BOT',
                 'title' => 'Currencyapi',
-                'content' => $jsonData['message'] . ' - CurrecnyAPI(Check your API credentials, limitations of your current Currencyapi plan! )'
+                'content' => esc_html(Arr::get($jsonData, 'message', '')) . ' - CurrecnyAPI(Check your API credentials, limitations of your current Currencyapi plan! )'
             ]);
         }
         return $rates;

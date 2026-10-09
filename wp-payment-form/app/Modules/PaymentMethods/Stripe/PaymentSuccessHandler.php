@@ -164,26 +164,26 @@ class PaymentSuccessHandler
         }
         $billingDetails = $charge->billing_details;
         if (!empty($billingDetails->address)) {
-            $formDataFormatted['__checkout_billing_address_details'] = $billingDetails->address;
+            $formDataFormatted['__checkout_billing_address_details'] = map_deep((array) $billingDetails->address, 'sanitize_text_field');
         }
         if (!empty($billingDetails->phone)) {
-            $formDataFormatted['__stripe_phone'] = $billingDetails->phone;
+            $formDataFormatted['__stripe_phone'] = sanitize_text_field($billingDetails->phone);
         }
         if (!empty($billingDetails->name)) {
-            $formDataFormatted['__stripe_name'] = $billingDetails->name;
+            $formDataFormatted['__stripe_name'] = sanitize_text_field($billingDetails->name);
         }
         if (!empty($billingDetails->email)) {
-            $formDataFormatted['__stripe_email'] = $billingDetails->email;
+            $formDataFormatted['__stripe_email'] = sanitize_email($billingDetails->email);
         }
 
         $submissionUpdateData = [
             'form_data_formatted' => maybe_serialize($formDataFormatted)
         ];
         if (!$submission->customer_name && $billingDetails->name) {
-            $submissionUpdateData['customer_name'] = $billingDetails->name;
+            $submissionUpdateData['customer_name'] = sanitize_text_field($billingDetails->name);
         }
         if (!$submission->customer_email && $billingDetails->email) {
-            $submissionUpdateData['customer_email'] = $billingDetails->email;
+            $submissionUpdateData['customer_email'] = sanitize_email($billingDetails->email);
         }
 
         $submissionModel = new Submission();

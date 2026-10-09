@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Paymattic - Payments made simple\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-25 08:30+0000\n"
+"POT-Creation-Date: 2026-10-09 12:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -649,7 +649,7 @@ msgstr ""
 msgid "Charity Gift Aid Declaration"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:240
+#: app/Http/Controllers/FormController.php:241
 msgid "Charity name and HMRC reference are required."
 msgstr ""
 
@@ -982,7 +982,7 @@ msgid "Custom Amount"
 msgstr ""
 
 #. %s: minimum allowed payment amount
-#: app/Hooks/Handlers/SubmissionHandler.php:880
+#: app/Hooks/Handlers/SubmissionHandler.php:886
 #, php-format
 msgid "Custom amount must be at least %s"
 msgstr ""
@@ -999,8 +999,12 @@ msgstr ""
 msgid "Custom Javascript"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:874
+#: app/Hooks/Handlers/SubmissionHandler.php:880
 msgid "Custom payment amount cannot be negative"
+msgstr ""
+
+#: app/Hooks/Handlers/SubmissionHandler.php:873
+msgid "Custom payment amount must be a valid number"
 msgstr ""
 
 #: app/Services/TransStrings.php:143
@@ -1226,8 +1230,12 @@ msgstr ""
 msgid "Donation Amount"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:891
+#: app/Hooks/Handlers/SubmissionHandler.php:903
 msgid "Donation amount cannot be negative"
+msgstr ""
+
+#: app/Hooks/Handlers/SubmissionHandler.php:895
+msgid "Donation amount must be a valid number"
 msgstr ""
 
 #: app/Services/TransStrings.php:204
@@ -1283,7 +1291,7 @@ msgstr ""
 msgid "Duplicate Form"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:914
+#: app/Hooks/Handlers/SubmissionHandler.php:926
 msgid "Dynamic payment amount must be greater than zero."
 msgstr ""
 
@@ -1508,7 +1516,7 @@ msgstr ""
 msgid "Export as ODS"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:253
+#: app/Http/Controllers/FormController.php:254
 msgid "Export failed. Please try again."
 msgstr ""
 
@@ -1521,7 +1529,7 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:22
+#: app/Http/Controllers/FormController.php:23
 msgid "Failed to load form data. Please try again."
 msgstr ""
 
@@ -1692,7 +1700,7 @@ msgstr ""
 msgid "Form ID is required."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:943
+#: app/Hooks/Handlers/SubmissionHandler.php:955
 msgid "Form is successfully submitted"
 msgstr ""
 
@@ -1708,7 +1716,7 @@ msgstr ""
 msgid "Form not found"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:216
+#: app/Http/Controllers/FormController.php:217
 msgid "Form not found."
 msgstr ""
 
@@ -1741,11 +1749,11 @@ msgstr ""
 msgid "Form successfully created."
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:191
+#: app/Http/Controllers/FormController.php:192
 msgid "Form successfully duplicated"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:117
+#: app/Http/Controllers/FormController.php:118
 msgid "Form successfully updated"
 msgstr ""
 
@@ -1868,7 +1876,7 @@ msgstr ""
 msgid "Gift Aid Declaration link"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:207
+#: app/Http/Controllers/FormController.php:208
 msgid "Gift Aid export requires the Paymattic Pro plugin."
 msgstr ""
 
@@ -2209,7 +2217,7 @@ msgid "Invalid currency"
 msgstr ""
 
 #: app/Hooks/Handlers/SubmissionHandler.php:500
-#: app/Hooks/Handlers/SubmissionHandler.php:902
+#: app/Hooks/Handlers/SubmissionHandler.php:914
 msgid "Invalid donation amount."
 msgstr ""
 
@@ -2967,7 +2975,7 @@ msgstr ""
 msgid "No file uploaded."
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:182
+#: app/Http/Controllers/FormController.php:183
 msgid "No form found when duplicating the form"
 msgstr ""
 
@@ -3296,7 +3304,7 @@ msgstr ""
 msgid "Payment Date:"
 msgstr ""
 
-#: app/Modules/PDF/Templates/InvoiceTemplate.php:225
+#: app/Modules/PDF/Templates/InvoiceTemplate.php:224
 msgid "Payment Details"
 msgstr ""
 
@@ -3458,7 +3466,7 @@ msgstr ""
 msgid "Payment Success"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:988
+#: app/Hooks/Handlers/SubmissionHandler.php:1000
 msgid "Payment success with 100% discount and the status updated Paid"
 msgstr ""
 
@@ -4211,7 +4219,7 @@ msgstr ""
 msgid "Select the page you would like the user to be"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:50
+#: app/Http/Controllers/FormController.php:51
 msgid "Selected form successfully deleted"
 msgstr ""
 
@@ -4308,12 +4316,12 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:86
+#: app/Http/Controllers/FormController.php:87
 msgid "Settings has been saved."
 msgstr ""
 
-#: app/Models/Form.php:355 app/Http/Controllers/FormController.php:34
-#: app/Http/Controllers/FormController.php:135
+#: app/Models/Form.php:355 app/Http/Controllers/FormController.php:35
+#: app/Http/Controllers/FormController.php:136
 #: app/Http/Controllers/GlobalSettingsController.php:299
 #: app/Modules/PDF/Manager/WPPayFormPdfBuilder.php:167
 #: app/Modules/PDF/Manager/WPPayFormPdfBuilder.php:407
@@ -4342,7 +4350,7 @@ msgstr ""
 msgid "Sierra Leone"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:1024
+#: app/Hooks/Handlers/SubmissionHandler.php:1036
 msgid ""
 "Signup fee and trial days together are only supported with Stripe payment "
 "method. Please select Stripe as your payment method or remove either signup "
@@ -4777,7 +4785,7 @@ msgstr ""
 msgid "Subscription status changed to : "
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:998
+#: app/Hooks/Handlers/SubmissionHandler.php:1010
 msgid "Subscription status updated to active with 100% discount"
 msgstr ""
 
@@ -5702,7 +5710,7 @@ msgstr ""
 msgid "You do not have permission to download this invoice."
 msgstr ""
 
-#: app/Http/Controllers/FormController.php:228
+#: app/Http/Controllers/FormController.php:229
 msgid "You do not have permission to export entries for this form."
 msgstr ""
 

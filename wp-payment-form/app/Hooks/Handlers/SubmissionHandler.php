@@ -867,7 +867,13 @@ class SubmissionHandler
                 $payItem['line_total'] = $payItem['item_price'] * $quantity;
             }
         } elseif ($payment['type'] == 'custom_payment_input') {
-            $rawValue = floatval($formData[$paymentId]);
+            $validated = filter_var($formData[$paymentId], FILTER_VALIDATE_FLOAT);
+            if ($validated === false) {
+                wp_send_json_error(array(
+                    'message' => __('Custom payment amount must be a valid number', 'wp-payment-form'),
+                ), 423);
+            }
+            $rawValue = $validated;
             $minValue = floatval(Arr::get($payment, 'options.min_value', 0));
             if ($rawValue < 0) {
                 wp_send_json_error(array(
@@ -883,7 +889,13 @@ class SubmissionHandler
             $payItem['item_price'] = wpPayFormConverToCents($rawValue);
             $payItem['line_total'] = $payItem['item_price'] * $quantity;
         } elseif ($payment['type'] == 'donation_item') {
-            $rawValue = floatval($formData[$paymentId . '_custom']);
+            $validatedDonation = filter_var($formData[$paymentId . '_custom'], FILTER_VALIDATE_FLOAT);
+            if ($validatedDonation === false) {
+                wp_send_json_error(array(
+                    'message' => __('Donation amount must be a valid number', 'wp-payment-form'),
+                ), 423);
+            }
+            $rawValue = $validatedDonation;
             $pricingDetails = Arr::get($payment, 'options.pricing_details', []);
 
             if ($rawValue < 0) {

@@ -197,7 +197,7 @@ class StripeHandler
                 'submission_id' => $submission->id,
                 'type' => 'error',
                 'created_by' => 'Paymattic BOT',
-                'content' => $message
+                'content' => esc_html($message)
             ));
         }
 

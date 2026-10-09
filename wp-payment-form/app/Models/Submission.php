@@ -480,7 +480,7 @@ class Submission extends Model
             ->groupBy('customer_email')
             ->map(function ($item) use ($form_id) {
                 return [
-                    'customer_name' => $item->first()->customer_name,
+                    'customer_name' => esc_html($item->first()->customer_name),
                     "currency" => GeneralSettings::getCurrencySymbol($item->first()->currency),
                     'customer_email' => md5($item->first()->customer_email),
                     'grand_total' => $item->sum('grand_total'),
