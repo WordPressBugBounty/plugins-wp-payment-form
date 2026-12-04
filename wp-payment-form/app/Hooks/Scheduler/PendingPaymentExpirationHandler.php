@@ -10,6 +10,8 @@ use WPPayForm\App\Models\Submission;
 use WPPayForm\App\Models\SubmissionActivity;
 use WPPayForm\App\Models\Subscription;
 use WPPayForm\App\Models\Transaction;
+use WPPayForm\App\Modules\PaymentMethods\Stripe\CheckoutSession;
+use WPPayForm\App\Modules\PaymentMethods\Stripe\StripeHostedHandler;
 
 class PendingPaymentExpirationHandler
 {
@@ -111,12 +113,22 @@ class PendingPaymentExpirationHandler
                     [], $endpoint, 'GET'
                 );
                 $remoteStatus = isset($remoteObj->status) ? $remoteObj->status : '';
-                if (in_array($remoteStatus, ['succeeded', 'processing'], true)) {
+                if ($remoteStatus === 'succeeded') {
+                    return false;
+                }
+                // A debit still clearing can decline later, and no webhook fails it here.
+                // Check again tomorrow so a decline still reaches the timeout below.
+                if ($remoteStatus === 'processing') {
+                    $this->scheduleRecheck($submission, $transaction);
                     return false;
                 }
             } catch (\Exception $e) {
                 // Cannot reach Stripe — proceed with local expiration decision
             }
+        }
+
+        if ($this->shouldKeepStripeCheckoutPending($submission, $transaction)) {
+            return false;
         }
 
         $connection = Submission::resolveConnection();
@@ -156,5 +168,103 @@ class PendingPaymentExpirationHandler
         ]);
 
         return true;
+    }
+
+    /**
+     * Hosted Stripe Checkout keeps no charge_id on the transaction, so the check above
+     * never runs for it. A completed session means the buyer finished checkout: either
+     * it is paid or authorized and the webhook is late, which settles it here, or a delayed
+     * method (SEPA Direct Debit, ACH, Bacs) is still clearing. Its webhooks settle or fail
+     * it, so the timeout must not, unless Stripe already reports the debit as declined. An open session could still
+     * be paid after a local failure, so it is expired in Stripe first.
+     * This fails closed: if Stripe cannot be asked or does not confirm the expiry, the
+     * payment stays pending until a webhook settles or fails it. A failed lookup, an open
+     * session Stripe does not expire, and a debit Stripe reports as processing are
+     * checked again the next day.
+     */
+    private function shouldKeepStripeCheckoutPending($submission, $transaction)
+    {
+        if ($submission->payment_method !== 'stripe') {
+            return false;
+        }
+
+        $sessionId = (new Submission())->getMeta($submission->id, 'stripe_intended_session');
+        if (!$sessionId) {
+            return false;
+        }
+
+        $mode = $transaction && in_array($transaction->payment_mode, ['live', 'test'], true)
+            ? $transaction->payment_mode
+            : null;
+
+        $session = CheckoutSession::retrive($sessionId, [
+            'expand' => ['payment_intent', 'subscription.latest_invoice.payment_intent']
+        ], $submission->form_id, $mode);
+
+        if (!$session || is_wp_error($session) || !empty($session->error)) {
+            // Stripe could not be asked: ask again tomorrow instead of waiting on a webhook
+            // that may never come. A session Stripe reports missing will never be found.
+            if (($session->error->code ?? '') !== 'resource_missing') {
+                $this->scheduleRecheck($submission, $transaction);
+            }
+            return true;
+        }
+
+        // Unsettled sessions are rechecked daily below, so a debit that declines after the timeout still fails here.
+        $status = $session->status ?? '';
+
+        if ($status === 'open') {
+            $expired = CheckoutSession::expire($sessionId, $submission->form_id, $mode);
+            if (!is_wp_error($expired) && ($expired->status ?? '') === 'expired') {
+                return false;
+            }
+            // Not closed: the buyer may have just paid, or Stripe could not be reached.
+            $this->scheduleRecheck($submission, $transaction);
+            return true;
+        }
+
+        if ($status !== 'complete') {
+            return false;
+        }
+
+        // The checkout.session.async_payment_failed webhook may not be enabled on older
+        // sites. When Stripe already reports the delayed debit as declined, fail it the
+        // same way that webhook would, including cancelling a subscription in Stripe.
+        $intent = $session->payment_intent ?? $session->subscription->latest_invoice->payment_intent ?? null;
+        $intentStatus = is_object($intent) ? ($intent->status ?? '') : '';
+
+        // A paid session, or a card hold waiting on capture, is settled here the same way the
+        // return page and webhook settle it, in case neither reaches the site. Left pending, a
+        // hold the admin never sees would lapse in Stripe and then fail below.
+        if (($session->payment_status ?? '') !== 'unpaid' || $intentStatus === 'requires_capture') {
+            (new StripeHostedHandler())->handleCheckoutSessionSuccess($submission, $session);
+            return true;
+        }
+
+        if (in_array($intentStatus, ['requires_payment_method', 'canceled'], true)) {
+            (new StripeHostedHandler())->handleCheckoutSessionFailed($submission, $session);
+            return true;
+        }
+
+        // Any other unpaid payment can still decline later: a debit still processing, an ACH
+        // debit waiting on microdeposit verification (requires_action), or an intent Stripe
+        // has not attached yet. Check it again daily; a settled or failed submission stops
+        // the checks in processExpiration().
+        $this->scheduleRecheck($submission, $transaction);
+
+        return true;
+    }
+
+    private function scheduleRecheck($submission, $transaction)
+    {
+        if (!$transaction) {
+            return;
+        }
+
+        as_schedule_single_action(time() + DAY_IN_SECONDS, 'wppayform/process_expiration', [
+            'submission_id'  => $submission->id,
+            'form_id'        => $submission->form_id,
+            'transaction_id' => $transaction->id,
+        ], 'wppayform-scheduler-task');
     }
 }

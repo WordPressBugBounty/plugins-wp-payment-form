@@ -47,7 +47,7 @@ class SubmissionHandler
             ), 403);
         }
 
-        parse_str($_REQUEST['form_data'], $form_data);
+        parse_str(wp_unslash($_REQUEST['form_data']), $form_data); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each field is sanitized per type in sanitizeFormData()
         // Now Validate the form please
         $formId = 0;
         if(isset($_REQUEST['form_id'])){
@@ -282,7 +282,7 @@ class SubmissionHandler
             'customer_name'       => sanitize_text_field($this->customerName),
             'customer_email'      => sanitize_text_field($this->customerEmail),
             'form_data_raw'       => maybe_serialize($form_data),
-            'form_data_formatted' => maybe_serialize(wp_unslash($inputItems)),
+            'form_data_formatted' => maybe_serialize($inputItems),
             'currency'            => $currency,
             'payment_method'      => sanitize_text_field($paymentMethod),
             'payment_status'      => 'pending',
@@ -736,18 +736,23 @@ class SubmissionHandler
 
         $pricings = Arr::get($payment, 'options.recurring_payment_options.pricing_options');
 
-        $paymentIndex = (int)$formData[$paymentId];
+        $paymentIndex = filter_var($formData[$paymentId], FILTER_VALIDATE_INT);
 
-        if (!isset($pricings[$paymentIndex])) {
+        if ($paymentIndex === false || !isset($pricings[$paymentIndex])) {
             wp_send_json_error(array(
                 'message' => __('Invalid subscription plan selection.', 'wp-payment-form'),
             ), 422);
         }
 
         $plan = $pricings[$paymentIndex];
-
         if (Arr::get($plan, 'user_input') == 'yes') {
-            $plan['subscription_amount'] = Arr::get($formData, $paymentId . '__' . $paymentIndex);
+            $subscriptionAmount = filter_var(Arr::get($formData, $paymentId . '__' . $paymentIndex), FILTER_VALIDATE_FLOAT);
+            if ($subscriptionAmount === false || $subscriptionAmount < 0) {
+                wp_send_json_error(array(
+                    'message' => __('Subscription amount must be a valid number', 'wp-payment-form'),
+                ), 423);
+            }
+            $plan['subscription_amount'] = $subscriptionAmount;
         }
 
         if ($plan['bill_times'] == 1) {
@@ -833,8 +838,8 @@ class SubmissionHandler
             $payType = Arr::get($priceDetailes, 'one_time_type');
             if ($payType == 'choose_single') {
                 $pricings = $priceDetailes['multiple_pricing'];
-                $submittedIndex = (int) $formData[$paymentId];
-                if (!isset($pricings[$submittedIndex]) || !isset($pricings[$submittedIndex]['value'])) {
+                $submittedIndex = filter_var($formData[$paymentId], FILTER_VALIDATE_INT);
+                if ($submittedIndex === false || !isset($pricings[$submittedIndex]) || !isset($pricings[$submittedIndex]['value'])) {
                     wp_send_json_error(array(
                         'message' => __('Invalid payment item selection.', 'wp-payment-form'),
                     ), 422);
@@ -867,7 +872,18 @@ class SubmissionHandler
                 $payItem['line_total'] = $payItem['item_price'] * $quantity;
             }
         } elseif ($payment['type'] == 'custom_payment_input') {
-            $validated = filter_var($formData[$paymentId], FILTER_VALIDATE_FLOAT);
+            $rawInput = $formData[$paymentId];
+            // A blank optional amount adds no line item; a blank required one is rejected.
+            if (is_string($rawInput) && trim($rawInput) === '') {
+                if (Arr::get($payment, 'options.required') === 'yes') {
+                    wp_send_json_error(array(
+                        'message' => __('Form Validation failed', 'wp-payment-form'),
+                        'errors'  => array($paymentId => $this->getErrorLabel($payment, $this->formID)),
+                    ), 423);
+                }
+                return array();
+            }
+            $validated = filter_var($rawInput, FILTER_VALIDATE_FLOAT);
             if ($validated === false) {
                 wp_send_json_error(array(
                     'message' => __('Custom payment amount must be a valid number', 'wp-payment-form'),
@@ -919,7 +935,12 @@ class SubmissionHandler
             $payItem['item_price'] = wpPayFormConverToCents($rawValue);
             $payItem['line_total'] = $payItem['item_price'] * $quantity;
         } elseif($payment['type'] === 'dynamic_payment_item'){
-            $rawValue = floatval($formData[$paymentId]);
+            $rawValue = filter_var($formData[$paymentId], FILTER_VALIDATE_FLOAT);
+            if ($rawValue === false) {
+                wp_send_json_error(array(
+                    'message' => __('Dynamic payment amount must be a valid number', 'wp-payment-form'),
+                ), 423);
+            }
             $itemPriceCents = wpPayFormConverToCents($rawValue);
             if ($itemPriceCents <= 0) {
                 wp_send_json_error(array(

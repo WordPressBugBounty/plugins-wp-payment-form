@@ -291,7 +291,7 @@ $app->addAction('wppayform_loaded', function ($app) {
         new \WPPayForm\App\Services\Integrations\MailChimp\MailChimpIntegration($app);
 
         new \WPPayForm\App\Services\Integrations\Slack\Bootstrap();
-    }, 999);
+    }, 5); // Before gateway webhook listeners (init@10), which exit after confirming payment.
 
     //Honeypot security
     $app->addAction('wppayform/form_element_start', function ($form) use ($app) {

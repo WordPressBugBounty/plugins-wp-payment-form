@@ -23,6 +23,8 @@ if (!defined('ABSPATH')) {
  */
 class StripeInlineHandler extends StripeHandler
 {
+    private const SETUP_INTENT_META_KEY = 'stripe_setup_invoice_intent_id';
+
     public $paymentMethod = 'stripe_inline';
 
     public function registerHooks()
@@ -70,7 +72,7 @@ class StripeInlineHandler extends StripeHandler
             $formPaymentSettings = (new PaymentsHelper())->getPaymentSettings($form->ID);
         }
 
-        $stripeMetaData = $formPaymentSettings['stripe_meta_data'] ?? [];
+        $stripeMetaData = self::metaRowsToPush($formPaymentSettings ?? []);
         $hasTransaction = $transaction && $transaction->payment_total;
 
         if (!$hasTransaction && !$hasSubscriptions) {
@@ -209,15 +211,11 @@ class StripeInlineHandler extends StripeHandler
 
         if ($invoice->payment_intent && $invoice->payment_intent->status == 'requires_action' &&
             $invoice->payment_intent->next_action->type == 'use_stripe_sdk') {
-            // Anchor the invoice PaymentIntent ID in the transaction row so
-            // confirmScaSetupIntentsPayment() can verify the client-supplied ID
-            // server-side.  Stripe never copies subscription metadata onto the
-            // invoice PaymentIntent, so metadata cannot be used as the binding.
-            if ($transaction) {
-                (new Transaction())->updateTransaction($transaction->id, [
-                    'charge_id' => $invoice->payment_intent->id,
-                ]);
-            }
+            // Anchor the invoice PaymentIntent ID server-side so
+            // confirmScaSetupIntentsPayment() can verify the client-supplied ID.
+            // Stripe never copies subscription metadata onto the invoice
+            // PaymentIntent, so metadata cannot be used as the binding.
+            $this->anchorSetupIntent($submission, $transaction, $invoice->payment_intent->id);
             // We need to factor authentication now
             wp_send_json_success([
                 'stripe_subscription_id' => $stripeSubscription->id,
@@ -260,6 +258,22 @@ class StripeInlineHandler extends StripeHandler
         return $customerArgs;
     }
 
+    /**
+     * Subscription-only submissions have no one-time transaction, so their
+     * PaymentIntent ID is kept in submission meta instead of charge_id.
+     */
+    private function anchorSetupIntent($submission, $transaction, $intentId)
+    {
+        if ($transaction) {
+            (new Transaction())->updateTransaction($transaction->id, [
+                'charge_id' => $intentId,
+            ]);
+            return;
+        }
+
+        (new Submission())->updateMeta($submission->id, self::SETUP_INTENT_META_KEY, $intentId);
+    }
+
     /*
      * This is the next call for handleSetupIntent
      * */
@@ -297,11 +311,15 @@ class StripeInlineHandler extends StripeHandler
         // Verify the supplied PaymentIntent ID matches the one stored server-side
         // for this submission.  Stripe does not propagate subscription metadata
         // onto invoice PaymentIntents, so metadata['Submission ID'] is always
-        // absent in the subscription SCA flow; charge_id (written by
-        // handleSetupIntent() before the SCA challenge was dispatched) is the
-        // reliable server-side anchor — mirroring confirmScaPayment().
+        // absent in the subscription SCA flow; the anchor written by
+        // handleSetupIntent() before the SCA challenge was dispatched is the
+        // reliable server-side binding — mirroring confirmScaPayment().
         $transaction = (new Transaction())->getLatestTransaction($submissionId);
-        if (!$transaction || !isset($intentId) || $intentId !== $transaction->charge_id) {
+        $expectedIntentId = $transaction
+            ? $transaction->charge_id
+            : $submissionModel->getMeta($submissionId, self::SETUP_INTENT_META_KEY);
+
+        if (empty($expectedIntentId) || !isset($intentId) || $intentId !== $expectedIntentId) {
             wp_send_json_error([
                 'message' => __('Security verification failed. Please refresh and try again.', 'wp-payment-form'),
             ], 403);
@@ -319,15 +337,21 @@ class StripeInlineHandler extends StripeHandler
             ], 423);
         }
 
-        // Submission status as paid
         $submissionModel = new Submission();
-        
-        $submissionModel->updateSubmission($submission->id, [
-            'payment_status' => 'paid',
-            'payment_mode' => ($invoice->livemode) ? 'live' : 'test',
-            'customer_id' => $invoice->customer,
-            'updated_at' => current_time('mysql')
-        ]);
+        $formHandler = new SubmissionHandler();
+
+        // A retried or concurrent confirmation of an invoice that was already
+        // settled must not process subscriptions or fire hooks a second time.
+        $claimed = $this->claimSubscriptionCompletion($submission, $invoice);
+
+        // The caller's copy may predate the claim. Reload so the confirmation
+        // and hooks both see the current row (payment_status = paid).
+        $submission = $submissionModel->getSubmission($submission->id);
+
+        if (!$claimed) {
+            $formHandler->sendSubmissionConfirmation($submission, $submission->form_id);
+            return;
+        }
 
         $subscriptionModel = new Subscription();
         $subscriptions = $subscriptionModel->getSubscriptions($submission->id);
@@ -365,8 +389,37 @@ class StripeInlineHandler extends StripeHandler
 
         // do_action('wppayform/after_form_submission_complete', $submission, $submission->form_id);
 
-        $formHandler = new SubmissionHandler();
         $formHandler->sendSubmissionConfirmation($submission, $submission->form_id);
+    }
+
+    /**
+     * Claim the right to complete a paid subscription invoice for this submission.
+     *
+     * The claim is one conditional UPDATE that moves the submission to paid. The
+     * database applies it to the row once, so exactly one request gets an
+     * affected row back, even when two confirmations race. The hooks-fired
+     * marker covers replays after the status left "paid" (e.g. a later refund).
+     */
+    private function claimSubscriptionCompletion($submission, $invoice)
+    {
+        $hooksAlreadyFired = (new Submission())->getMeta($submission->id, 'stripe_checkout_hooked_fired') === 'yes';
+
+        if ($hooksAlreadyFired) {
+            return false;
+        }
+
+        $claimed = Submission::where('id', $submission->id)
+            ->where(function ($query) {
+                $query->where('payment_status', '!=', 'paid')
+                    ->orWhereNull('payment_status');
+            })
+            ->update([
+                'payment_status' => 'paid',
+                'payment_mode' => ($invoice->livemode) ? 'live' : 'test',
+                'customer_id' => $invoice->customer,
+                'updated_at' => current_time('mysql')
+            ]);
+        return $claimed > 0;
     }
 
     /*
@@ -427,11 +480,8 @@ class StripeInlineHandler extends StripeHandler
 
         $submissionModel = new Submission();
         $submission = $submissionModel->getSubmission($submission->id);
-        $transaction = $transactionModel->getTransaction($transaction->id);
 
-        do_action('wppayform/form_payment_success_stripe', $submission, $transaction, $submission->form_id, $confirmation, 'confirmation');
-        do_action('wppayform/form_payment_success', $submission, $transaction, $submission->form_id, $confirmation, 'confirmation');
-
+        // handlePaymentSuccess() has already fired the payment success hooks.
         $formHandler = new SubmissionHandler();
         $formHandler->sendSubmissionConfirmation($submission, $submission->form_id);
     }
@@ -454,11 +504,13 @@ class StripeInlineHandler extends StripeHandler
 
         $intent = SCA::createPaymentIntent($intentArgs, $submission->form_id);
          // This hook will be usefull for the developers to do something after the payment is processed
-         do_action('wppayform/form_payment_processed', $submission->form_id, $submission, $intent, $intent->status);
+        $intentStatus = is_wp_error($intent) ? 'failed' : $intent->status;
+        do_action('wppayform/form_payment_processed', $submission->form_id, $submission, $intent, $intentStatus);
 
         if (is_wp_error($intent)) {
             $form = Form::getForm($submission->form_id);
             $this->handlePaymentChargeError($intent->get_error_message(), $submission, $transaction, $form, false, 'payment_intent');
+            return;
         }
         if ($intent->status =='requires_capture') {
             $transactionModel = new Transaction();
@@ -475,7 +527,7 @@ class StripeInlineHandler extends StripeHandler
 
             // Calculate the timestamp for 7 days later
             $expiringAt = strtotime('+7 days', $currentTimestamp);            
-            $paymentMode = $this->getMode($form->ID);
+            $paymentMode = $this->getMode($submission->form_id);
             do_action('wppayform/form_payment_stripe_authorized',$submission, $submission->form_id, $transaction, 'stripe');
 
             $submissionModel = new Submission();

@@ -46,6 +46,9 @@ $router->prefix('forms')->withPolicy('AdminPolicy')->group(function ($router) {
 
         $router->get('/stripe', 'GlobalSettingsController@stripe');
         $router->post('/stripe', 'GlobalSettingsController@saveStripe');
+        $router->get('/stripe/connect-info', 'GlobalSettingsController@stripeConnectInfo');
+        $router->post('/stripe/disconnect', 'GlobalSettingsController@stripeDisconnect');
+        $router->get('/stripe/connect-preflight', 'GlobalSettingsController@stripeConnectPreflight');
 
         $router->get('/offline', 'GlobalSettingsController@offlineSettings');
         $router->post('/offline', 'GlobalSettingsController@saveOfflineSettings');

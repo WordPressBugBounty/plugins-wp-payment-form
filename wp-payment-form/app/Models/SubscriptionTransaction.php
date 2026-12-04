@@ -56,6 +56,15 @@ class SubscriptionTransaction extends Model
             array_merge([$item['charge_id']], $altChargeIds)
         )));
 
+        // invoice.paid + invoice.payment_succeeded, a webhook and a sync, or a webhook and
+        // checkout can record the same invoice at the same moment. Without a lock both
+        // callers miss each other's row and insert a duplicate. Serialize per subscription
+        // so the second caller finds the first caller's row. If the lock is not acquired
+        // (timeout, or a DB without GET_LOCK) still record the payment rather than drop it.
+        global $wpdb;
+        $duplicateChargeGuard = sprintf('%swpf_subs_txn_%d', $wpdb->prefix, absint($item['subscription_id']));
+        $hasDuplicateChargeGuard = (bool) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $duplicateChargeGuard));
+
         $exists = $this->whereIn('transaction_type', ['subscription', 'one_time'])
             ->where('submission_id', $item['submission_id'])
             ->where('subscription_id', $item['subscription_id'])
@@ -65,6 +74,7 @@ class SubscriptionTransaction extends Model
 
         if ($exists) {
             $this->updateSubsTransaction($exists->id, $item);
+            $this->releaseDuplicateChargeGuard($hasDuplicateChargeGuard, $duplicateChargeGuard);
             return $exists->id;
         }
         $id = $this->createSubsTransaction($item);
@@ -82,7 +92,22 @@ class SubscriptionTransaction extends Model
                 ]);
         }
 
+        $this->releaseDuplicateChargeGuard($hasDuplicateChargeGuard, $duplicateChargeGuard);
+
         return $id;
+    }
+
+    /**
+     * Release the maybeInsertCharge() GET_LOCK explicitly: with persistent DB connections
+     * a named lock would otherwise outlive the request.
+     */
+    private function releaseDuplicateChargeGuard($hasDuplicateChargeGuard, $duplicateChargeGuard)
+    {
+        if (!$hasDuplicateChargeGuard) {
+            return;
+        }
+        global $wpdb;
+        $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $duplicateChargeGuard));
     }
 
     public function getSubscriptionTransactions($subscriptionId)

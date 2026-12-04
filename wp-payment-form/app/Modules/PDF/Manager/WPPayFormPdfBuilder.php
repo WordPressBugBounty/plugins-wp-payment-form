@@ -7,6 +7,7 @@ if (!defined('ABSPATH')) {
 }
 
 use WPPayForm\App\Services\Protector;
+use WPPayForm\App\Services\PublicLinkResponse;
 use WPPayForm\App\Services\AccessControl;
 use WPPayForm\App\Services\PlaceholderParser;
 use WPPayForm\App\Models\Meta;
@@ -139,6 +140,14 @@ class WPPayFormPdfBuilder extends PdfBuilder
         // CRITICAL-02: Hard-fail when caller lacks admin permission
         if (!AccessControl::hasTopLevelMenuPermission()) {
             wp_send_json_error(['message' => __('You do not have permission to perform this action.', 'wp-payment-form')], 403);
+        }
+
+        // Several routes change settings or feeds; reject cross-site requests.
+        $nonce = isset($_REQUEST['wppayform_admin_nonce'])
+            ? sanitize_text_field(wp_unslash($_REQUEST['wppayform_admin_nonce']))
+            : '';
+        if (!wp_verify_nonce($nonce, 'wppayform_admin_nonce')) {
+            wp_send_json_error(['message' => __('Invalid request.', 'wp-payment-form')], 403);
         }
 
         if (isset($maps[$route])) {
@@ -676,6 +685,17 @@ class WPPayFormPdfBuilder extends PdfBuilder
             wp_send_json_error(['message' => 'PDF feed not found'], 404);
         }
 
+        // Defense in depth: the requested submission must belong to the same
+        // form that owns this PDF feed. Without this check a tampered or
+        // mismatched submission_id could render another form's entry.
+        $submissionModel = new Submission();
+        $submission = $submissionModel->getSubmission($submissionId);
+        if (!$submission || intval($submission->form_id) !== intval($feed->form_id)) {
+            wp_send_json_error([
+                'message' => __("You don't have permission to download the PDF.", 'wp-payment-form')
+            ], 403);
+        }
+
         $settings = json_decode($feed->meta_value, true);
 
         $settings['id'] = $feed->id;
@@ -755,7 +775,9 @@ class WPPayFormPdfBuilder extends PdfBuilder
                 $fileName .= '_'.get_current_blog_id();
             }
 
-            $file = $instance->outputPDF($entry->id, $settings, $fileName, false);
+            // Regenerate on every send so a resent notification reflects the
+            // current template, feed settings and payment status.
+            $file = $instance->outputPDF($entry->id, $settings, $fileName, true);
             if ($file) {
                 $emailAttachments[] = $file;
             }
@@ -1008,20 +1030,42 @@ class WPPayFormPdfBuilder extends PdfBuilder
 
     public function createPublicLink($shortCode, $entry)
     {
-        $feedID = str_replace('download_link.', '', $shortCode);
-        if ($feedID) {    
-            $feed = Meta::where('id', $feedID)->first();
-            if ($feed) {
-                $hashedEntryID = base64_encode(Protector::encrypt($entry->id));
-                $hashedFeedID = base64_encode(Protector::encrypt($feedID));
-                return admin_url('admin-ajax.php?action=wppayform_pdf_download_public&submission_id=' . $hashedEntryID . '&id=' . $hashedFeedID);
-            }
+        if ($shortCode === 'download_link') {
+            // {pdf.download_link} carries no feed ID: use the form's first PDF feed.
+            $feed = Meta::where('form_id', $entry->getSubmission()->form_id)
+                ->where('meta_key', '_pdf_feeds')
+                ->orderBy('id', 'ASC')
+                ->first();
+        } else {
+            $feedID = absint(str_replace('download_link.', '', $shortCode));
+            $feed = $feedID ? Meta::where('id', $feedID)->first() : null;
         }
+
+        if (!$feed) {
+            return '';
+        }
+
+        $hashedEntryID = base64_encode(Protector::encrypt($entry->id));
+        $hashedFeedID = base64_encode(Protector::encrypt($feed->id));
+        $url = admin_url('admin-ajax.php?action=wppayform_pdf_download_public&submission_id=' . $hashedEntryID . '&id=' . $hashedFeedID);
+
+        // {pdf.download_link.<feedId>} stays a raw URL: existing setups may use it
+        // inside href="..." or a redirect URL. The bare tag renders a ready-made
+        // link, like {gift_aid.declaration_link}.
+        if ($shortCode !== 'download_link') {
+            return $url;
+        }
+
+        return '<a href="' . esc_url($url) . '" target="_blank" rel="noopener">'
+            . esc_html__('Download PDF', 'wp-payment-form')
+            . '</a>';
     }
 
     public function downloadPublic()
     {
-        // $feedId = intval(Protector::decrypt(base64_decode($_REQUEST['id'])));
+        $feedId = 0;
+        $submissionId = 0;
+
         if (isset($_REQUEST['id'])) {
             $id_raw = sanitize_text_field(wp_unslash($_REQUEST['id']));
             $feedId = intval(Protector::decrypt(base64_decode($id_raw)));
@@ -1029,6 +1073,13 @@ class WPPayFormPdfBuilder extends PdfBuilder
         if (isset($_REQUEST['submission_id'])) {
             $submissionId = sanitize_text_field(wp_unslash($_REQUEST['submission_id']));
             $submissionId = intval(Protector::decrypt(base64_decode($submissionId)));
+        }
+
+        // Old-format, tampered or missing tokens all fail decryption. Show one
+        // generic page so links sent before the token-format change get a
+        // clear message and nothing reveals whether an entry exists.
+        if (!$feedId || !$submissionId) {
+            PublicLinkResponse::expired();
         }
 
         $_REQUEST['id'] = $feedId;

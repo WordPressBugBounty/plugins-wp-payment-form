@@ -423,6 +423,22 @@ class GeneralSettings
         return apply_filters('wppayform/honeypot_status', $status);
     }
 
+    /**
+     * Pro licence status ('valid', 'expired', ...) or false when there is none.
+     * Pro's FluentCart licensing keeps it in _wppayform_pro_license_key. The legacy
+     * _wppayform_pro_license_status option is no longer written and is deleted on migration.
+     */
+    public static function getProLicenseStatus()
+    {
+        $license = get_option('_wppayform_pro_license_key');
+
+        if (is_array($license) && !empty($license['status'])) {
+            return sanitize_text_field($license['status']);
+        }
+
+        return false;
+    }
+
     public static function getAbandonedTime()
     {
         $timeAfter = get_option('wppayform_abandoned_time', 3);

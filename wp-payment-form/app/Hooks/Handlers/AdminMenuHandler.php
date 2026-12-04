@@ -55,7 +55,7 @@ class AdminMenuHandler
         }
         if (!AccessControl::isPaymatticUser()) {
             if (defined('WPPAYFORMHASPRO')) {
-                $license = get_option('_wppayform_pro_license_status');
+                $license = GeneralSettings::getProLicenseStatus();
 
                 if ('valid' != $license) {
                     $submenu['wppayform.php']['activate_license'] = array(
@@ -431,7 +431,7 @@ class AdminMenuHandler
                     'assets_url' => WPPAYFORM_URL . 'assets/',
                     'default_image' => WPPAYFORM_URL . 'assets/images/form/default_product.png',
                     'has_pro' => defined('WPPAYFORMHASPRO') && WPPAYFORMHASPRO,
-                    'hasValidLicense' => get_option('_wppayform_pro_license_status'),
+                    'hasValidLicense' => GeneralSettings::getProLicenseStatus(),
                     'ajaxurl' => admin_url('admin-ajax.php'),
                     'ipn_url' => site_url('?wpf_paypal_ipn=1'),
                     'printStyles' => apply_filters($slug . '/print_styles', []),

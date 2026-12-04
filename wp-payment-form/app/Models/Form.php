@@ -5,6 +5,7 @@ namespace WPPayForm\App\Models;
 use Exception;
 use WPPayForm\App\Modules\Builder\Render;
 use WPPayForm\App\Services\GeneralSettings;
+use WPPayForm\App\Services\FormElementScanner;
 use WPPayForm\Framework\Support\Arr;
 use WPPayForm\Framework\Foundation\App;
 use WPPayForm\App\Models\OrderItem;
@@ -83,8 +84,6 @@ class Form extends Model
                 ), 423);
         }
         $errors = array();
-        $hasRecurringField = 'no';
-        $hasPaymentItem = 'no';
         $builderSettings = $this->sanitizeFieldMaps($builderSettings);
 
         foreach ($builderSettings as $builderSetting) {
@@ -92,13 +91,12 @@ class Form extends Model
             if ($error) {
                 $errors[$builderSetting['id']] = $error;
             }
-            if ($builderSetting['type'] == 'recurring_payment_item') {
-                $hasRecurringField = 'yes';
-            }
-            if ($builderSetting['group'] == 'payment') {
-                $hasPaymentItem = 'yes';
-            }
         }
+
+        // Scan nested container columns too, so payment/recurring fields
+        // placed inside a 2/3-column container still flag the form.
+        $hasRecurringField = FormElementScanner::hasRecurringItem($builderSettings) ? 'yes' : 'no';
+        $hasPaymentItem = FormElementScanner::hasPaymentItem($builderSettings) ? 'yes' : 'no';
 
         if ($errors) {
             wp_send_json_error(
@@ -654,6 +652,10 @@ class Form extends Model
     public static function getEditorShortCodes($formId, $type = 'submission', $html = true)
     {
         $builderSettings = get_post_meta($formId, 'wppayform_paymentform_builder_settings', true);
+
+        if (!is_array($builderSettings)) {
+            $builderSettings = array();
+        }
 
         $container_elements = (new Render)->getContainerElements($builderSettings);
         $builderSettings = array_merge($builderSettings, $container_elements);

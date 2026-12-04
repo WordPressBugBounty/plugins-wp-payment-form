@@ -82,6 +82,13 @@ class CancelSubscription
             return $response;
         }
 
+        // ApiRequest returns Stripe API errors as a decoded body, not a WP_Error.
+        // Stripe refuses to cancel twice; a subscription it already reports as
+        // canceled (e.g. from the Stripe dashboard) is cancelled here too.
+        if (!empty($response->error) && !self::isCanceledInStripe($subscriptionId)) {
+            return new \WP_Error('stripe_cancel_failed', __("Can't cancel the subscription at this moment. Please try again", 'wp-payment-form'));
+        }
+
         $subscriptionModel->updateSubscription($dbSubscription->id, ['status' => 'cancelled']);
 
         $vendor_data = wppayform_safeUnserialize($dbSubscription->vendor_response);
@@ -90,5 +97,19 @@ class CancelSubscription
         do_action('wppayform/subscription_payment_canceled_stripe', $submission, $dbSubscription, $formId, $vendor_data);
 
         return 'Subscription has been cancelled successfully!';
+    }
+
+    /**
+     * Only Stripe's own "canceled" status counts: "not found" can mean the key
+     * belongs to another account, where the customer may still be billed.
+     * Expects the secret key to be set on ApiRequest already.
+     */
+    private static function isCanceledInStripe($subscriptionId)
+    {
+        $subscription = ApiRequest::request([], 'subscriptions/' . $subscriptionId, 'GET');
+
+        return !is_wp_error($subscription)
+            && empty($subscription->error)
+            && ($subscription->status ?? '') === 'canceled';
     }
 }

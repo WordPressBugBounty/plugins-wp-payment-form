@@ -25,11 +25,22 @@ class CheckoutSession
         return ApiRequest::request($args, 'checkout/sessions');
     }
 
-    public static function retrive($sessionId, $args = [], $formId = false)
+    public static function retrive($sessionId, $args = [], $formId = false, $mode = null)
     {
         $stripe = new Stripe();
-        ApiRequest::set_secret_key($stripe->getSecretKey($formId));
+        ApiRequest::set_secret_key($stripe->getSecretKey($formId, $mode));
         return ApiRequest::request($args, 'checkout/sessions/' . $sessionId, 'GET');
+    }
+
+    /**
+     * Close an open session so the buyer can no longer pay it. Stripe only expires
+     * `open` sessions and returns an error body for a complete or expired one.
+     */
+    public static function expire($sessionId, $formId = false, $mode = null)
+    {
+        $stripe = new Stripe();
+        ApiRequest::set_secret_key($stripe->getSecretKey($formId, $mode));
+        return ApiRequest::request([], 'checkout/sessions/' . $sessionId . '/expire', 'POST');
     }
 
     public static function invoices($sessionId, $args = [], $formId = false)

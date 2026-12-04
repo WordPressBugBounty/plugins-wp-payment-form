@@ -39,7 +39,10 @@ class Protector
 
         $ciphertext_raw = openssl_encrypt($text, $cipher, $key, $options = OPENSSL_RAW_DATA, $iv);
 
-        $hmac = hash_hmac('sha256', $ciphertext_raw, $key, $as_binary = true);
+        // HMAC must cover the IV as well as the ciphertext. Authenticating the
+        // ciphertext alone lets an attacker flip IV bytes to tamper with the
+        // first decrypted plaintext block while the MAC still verifies.
+        $hmac = hash_hmac('sha256', $iv . $ciphertext_raw, $key, $as_binary = true);
 
         return base64_encode($iv . $hmac . $ciphertext_raw);
     }
@@ -69,7 +72,8 @@ class Protector
 
         $original_plaintext = openssl_decrypt($ciphertext_raw, $cipher, $key, $options = OPENSSL_RAW_DATA, $iv);
 
-        $calcmac = hash_hmac('sha256', $ciphertext_raw, $key, $as_binary = true);
+        // Recompute the MAC over IV + ciphertext so IV tampering is detected.
+        $calcmac = hash_hmac('sha256', $iv . $ciphertext_raw, $key, $as_binary = true);
 
         if (hash_equals($hmac, $calcmac)) { // timing attack safe comparison
             return $original_plaintext;

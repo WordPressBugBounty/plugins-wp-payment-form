@@ -141,6 +141,16 @@ class InvoiceTemplate extends TemplateManager
         return $settings;
     }
 
+    /**
+     * Placeholders like {submission.payment_receipt} inject a <style> block.
+     * wp_kses_post() drops the <style> tag but keeps its text, so the raw CSS
+     * would print in the PDF. Remove the whole block before escaping.
+     */
+    private function stripStyleBlocks($html)
+    {
+        return (string) preg_replace('#<style\b[^>]*>.*?</style>#is', '', (string) $html);
+    }
+
     private function generateInvoiceHTML($submission, $settings, $feed)
     {  
         $paymentSettings = false;
@@ -157,6 +167,18 @@ class InvoiceTemplate extends TemplateManager
             }
         }
 
+        // Feed values win; global business settings are the fallback.
+        // Compare with '' so a literal "0" is kept.
+        $businessName = trim((string) Arr::get($settings, 'business_name'));
+        if ($businessName === '') {
+            $businessName = trim((string) Arr::get($paymentSettings, 'business_name'));
+        }
+        $businessEmail = trim((string) Arr::get($settings, 'business_email'));
+        $businessAddress = trim((string) Arr::get($settings, 'business_address'));
+        if ($businessAddress === '') {
+            $businessAddress = trim((string) Arr::get($paymentSettings, 'business_address'));
+        }
+
         ob_start();
         ?>
         <table style="width: 100%; border: 0px solid transparent;">
@@ -166,18 +188,18 @@ class InvoiceTemplate extends TemplateManager
                     <div class="business_logo">
                         <img src="<?php echo esc_url($logo); ?>" alt="Business-logo" class='buisness-logo' style="margin: 0; padding-bottom: 10px;"/>
                     </div>
+                    <?php endif; ?>
                     <div>
-                        <h4><?php echo esc_html(Arr::get($settings, 'business_name')); ?></h4>
-                        <div class="business_email"><?php echo esc_html(Arr::get($settings, 'business_email')); ?></div>
-                        <div class="business_address"><?php echo esc_html(Arr::get($settings, 'business_address')); ?></div>
+                        <?php if ($businessName !== ''): ?>
+                            <h4><?php echo esc_html($businessName); ?></h4>
+                        <?php endif; ?>
+                        <?php if ($businessEmail !== ''): ?>
+                            <div class="business_email"><?php echo esc_html($businessEmail); ?></div>
+                        <?php endif; ?>
+                        <?php if ($businessAddress !== ''): ?>
+                            <div class="business_address"><?php echo esc_html($businessAddress); ?></div>
+                        <?php endif; ?>
                     </div>
-                    <?php endif; ?>
-                    <?php if($paymentSettings): ?>
-                    <div class="business_address">
-                        <div class="business_name"><?php echo esc_html(Arr::get($paymentSettings, 'business_name')); ?></div>
-                        <div class="business_address"><?php echo esc_html(Arr::get($paymentSettings, 'business_address')); ?></div>
-                    </div>
-                    <?php endif; ?>
                 </td>
                 <td style="width: 20%"></td>
                 <td style="width: 40%" class="customer_row">
@@ -208,14 +230,12 @@ class InvoiceTemplate extends TemplateManager
             </tr>
         </table>
         <hr />
-        <div class="receipt_upper_text"><?php echo wp_kses_post(Arr::get($settings, 'invoice_upper_text')); ?></div>
+        <div class="receipt_upper_text"><?php echo wp_kses_post($this->stripStyleBlocks(Arr::get($settings, 'invoice_upper_text'))); ?></div>
 
-        <div class="invoice_lines"><?php echo wp_kses_post(Arr::get($settings, 'invoice_lines')); ?></div>
+        <div class="invoice_lines"><?php echo wp_kses_post($this->stripStyleBlocks(Arr::get($settings, 'invoice_lines'))); ?></div>
 
         <?php
-        $paymentSummaryHtml = (string) Arr::get($settings, 'payment_summary');
-
-        $paymentSummaryHtml = preg_replace('#<style\b[^>]*>.*?</style>#is', '', $paymentSummaryHtml);
+        $paymentSummaryHtml = $this->stripStyleBlocks(Arr::get($settings, 'payment_summary'));
 
         $hasLegacyMarker    = strpos($paymentSummaryHtml, 'class="ffp_payment_info_table"') !== false;
         $hasConvertedMarker = strpos($paymentSummaryHtml, 'wpf_payment_info') !== false;
@@ -227,7 +247,7 @@ class InvoiceTemplate extends TemplateManager
         <?php endif;?>
 
         <div class="invoice_thanks" style="margin-top: 20px;">
-            <?php echo wp_kses_post(Arr::get($settings, 'invoice_thanks')); ?>
+            <?php echo wp_kses_post($this->stripStyleBlocks(Arr::get($settings, 'invoice_thanks'))); ?>
         </div>
         <style>
             .business_logo {

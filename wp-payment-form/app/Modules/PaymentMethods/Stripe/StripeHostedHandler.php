@@ -56,7 +56,7 @@ class StripeHostedHandler extends StripeHandler
             $formPaymentSettings = (new PaymentsHelper())->getPaymentSettings($form->ID);
         }
 
-        $stripeMetaData = $formPaymentSettings['stripe_meta_data'] ?? [];
+        $stripeMetaData = self::metaRowsToPush($formPaymentSettings);
 
         $cancelUrl = Arr::get($submission->form_data_raw, '__wpf_current_url');
         if (!wp_http_validate_url($cancelUrl)) {
@@ -98,8 +98,14 @@ class StripeHostedHandler extends StripeHandler
             $checkoutArgs['customer_email'] = $submission->customer_email;
         }
 
-        if (!$stripeCustomerId && $paymentMethods && is_array($paymentMethods)) {
-            $checkoutArgs['payment_method_types'] = $paymentMethods;
+        // Pro-only setting; lite lets Stripe show all dashboard methods.
+        if (defined('WPPAYFORMHASPRO')) {
+            // Pro's default ['card'] means "no limit" when a customer exists (keeps bank transfers).
+            $paymentMethods = is_array($paymentMethods) ? array_values(array_filter(array_map('sanitize_key', $paymentMethods))) : array();
+            $limitsMethods = $paymentMethods && $paymentMethods !== array('card');
+            if ($paymentMethods && ($limitsMethods || !$stripeCustomerId)) {
+                $checkoutArgs['payment_method_types'] = $paymentMethods;
+            }
         }
 
         if ($requireBilling || $requireBillingForMultiplePayment) {
@@ -390,6 +396,9 @@ class StripeHostedHandler extends StripeHandler
             return;
         }
 
+        // Anyone holding the return URL can reach this point, and a session has a
+        // customer before it is paid. Delayed methods settle through the webhook.
+        // handleCheckoutSessionSuccess() rejects unsettled sessions.
         $this->handleCheckoutSessionSuccess($submission, $session);
     }
 
@@ -444,12 +453,40 @@ class StripeHostedHandler extends StripeHandler
 
     public function handleCheckoutSessionSuccess($submission, $session)
     {
+        // Every caller (return URL, webhooks) must pass a real, settled session.
+        if (!$session || is_wp_error($session) || !empty($session->error) || empty($session->id)) {
+            return;
+        }
+
+        $isAuthorized = ($session->payment_intent->status ?? '') === 'requires_capture';
+        $isSettled = in_array($session->payment_status ?? '', ['paid', 'no_payment_required'], true) || $isAuthorized;
+
+        if (!$isSettled) {
+            return;
+        }
+
+        // Mode comes from the verified session, not the site's current setting.
+        $paymentMode = isset($session->livemode)
+            ? ($session->livemode ? 'live' : 'test')
+            : $this->getMode($submission->form_id);
+
         do_action('wppayform/form_submission_activity_start', $submission->form_id);
 
         $submissionModel = new Submission();
 
         // Check If the hooks already fired and data updated
         if ($submissionModel->getMeta($submission->id, 'stripe_checkout_hooked_fired') == 'yes') {
+            return;
+        }
+
+        // The return page, checkout.session.completed, checkout.session.async_payment_succeeded
+        // and payment_intent.succeeded can all settle one session at the same moment. The meta
+        // check above reads now and writes later, so both could pass it. Only the request whose
+        // conditional UPDATE moves the submission out of a pre-payment status goes on.
+        $claimStatus = $isAuthorized ? 'authorized' : 'paid';
+        $claimed = $this->claimCheckoutCompletion($submission->id, $claimStatus, $paymentMode);
+
+        if (!$claimed) {
             return;
         }
 
@@ -472,7 +509,7 @@ class StripeHostedHandler extends StripeHandler
         }
       
         // handle authorized but not captured payment
-        if ($session->payment_intent && 'unpaid' === $session->payment_status) { 
+        if ($isAuthorized) {
 
             $expiringAt = $session->payment_intent->charges->data[0]->payment_method_details->card->capture_before;
             $customerPaymentMethod = $session->payment_intent->charges->data[0]->payment_method_details->type;    
@@ -484,10 +521,9 @@ class StripeHostedHandler extends StripeHandler
             $transactionModel->updateTransaction($intentedOneTimeTransaction->id, array(
                     'status' => 'authorized',
                     'charge_id' => $session->payment_intent->id,
-                    'payment_mode' => $this->getMode($submission->form_id)
+                    'payment_mode' => $paymentMode
             ));
 
-            $paymentMode = $this->getMode($intentedOneTimeTransaction->form_id);
             do_action('wppayform/form_payment_stripe_authorized',$submission, $submission->form_id, $intentedOneTimeTransaction, 'stripe');
 
             $submissionModel = new Submission();
@@ -550,7 +586,7 @@ class StripeHostedHandler extends StripeHandler
         $submissionModel->updateSubmission($submission->id, [
             'payment_status' => 'paid',
             'payment_method' => 'stripe',
-            'payment_mode' => $this->getMode($submission->form_id),
+            'payment_mode' => $paymentMode,
             'form_data_raw' => maybe_serialize($formDataRaw)
         ]);
 
@@ -577,6 +613,146 @@ class StripeHostedHandler extends StripeHandler
                 do_action('wppayform/form_payment_success', $submission, false, $submission->form_id, $session);
             }
         }
+    }
+
+    /**
+     * A delayed payment (SEPA Direct Debit, ACH, Bacs) was declined after checkout.
+     * The caller passes the re-fetched session. Only a completed, unpaid session the
+     * submission is still waiting on, whose payment is not still processing, fails it.
+     */
+    public function handleCheckoutSessionFailed($submission, $session)
+    {
+        if (!$session || is_wp_error($session) || !empty($session->error) || empty($session->id)) {
+            return;
+        }
+
+        // An open or expired session is unpaid too; only a completed checkout can have a declined debit.
+        if (($session->status ?? '') !== 'complete' || ($session->payment_status ?? '') !== 'unpaid') {
+            return;
+        }
+
+        // A buyer who retried has a newer session; a failure on the old one changes nothing.
+        $intendedSession = (string) (new Submission())->getMeta($submission->id, 'stripe_intended_session');
+        if (!$intendedSession || !hash_equals($intendedSession, (string) $session->id)) {
+            return;
+        }
+
+        // A processing debit is also "unpaid". A subscription session's payment is on its first invoice.
+        $intent = $session->payment_intent ?? $session->subscription->latest_invoice->payment_intent ?? null;
+        $intentStatus = $intent->status ?? '';
+        if (in_array($intentStatus, ['processing', 'succeeded', 'requires_capture'], true)) {
+            return;
+        }
+
+        $paymentMode = isset($session->livemode)
+            ? ($session->livemode ? 'live' : 'test')
+            : $this->getMode($submission->form_id);
+
+        // Only a submission still waiting on its payment can fail. "failed" is left out so
+        // a redelivered event finds nothing to claim and notifies once.
+        $claimed = $this->claimCheckoutCompletion($submission->id, 'failed', $paymentMode, ['pending', 'intented']);
+
+        if (!$claimed) {
+            return;
+        }
+
+        $transactionModel = new Transaction();
+        $transaction = $transactionModel->getLatestIntentedTransaction($submission->id);
+
+        if ($transaction) {
+            $transactionModel->updateTransaction($transaction->id, array(
+                'status'       => 'failed',
+                'payment_mode' => $paymentMode,
+            ));
+            $transaction = $transactionModel->getTransaction($transaction->id);
+        }
+
+        // Subscription-mode checkout: the first payment never cleared, so the plan never
+        // started. Same outcome as PendingPaymentExpirationHandler. Stripe still holds the
+        // subscription as past_due and retries the invoice, so it is cancelled there too.
+        $subscriptionModel = new Subscription();
+        $intentedSubscriptions = $subscriptionModel->getIntentedSubscriptions($submission->id);
+        $stripeSubscriptionId = $session->subscription->id ?? $session->subscription ?? '';
+
+        if (count($intentedSubscriptions) && is_string($stripeSubscriptionId) && $stripeSubscriptionId) {
+            ApiRequest::set_secret_key((new Stripe())->getSecretKey($submission->form_id, $paymentMode));
+            $cancelled = ApiRequest::request([], 'subscriptions/' . $stripeSubscriptionId, 'DELETE');
+
+            if (!$cancelled || is_wp_error($cancelled) || !empty($cancelled->error)) {
+                SubmissionActivity::createActivity(array(
+                    'form_id'       => $submission->form_id,
+                    'submission_id' => $submission->id,
+                    'type'          => 'info',
+                    'created_by'    => 'Paymattic BOT',
+                    'content'       => sprintf(
+                        /* translators: %s: Stripe subscription ID */
+                        __('Stripe subscription %s could not be cancelled. Cancel it in the Stripe dashboard so the customer is not charged.', 'wp-payment-form'),
+                        sanitize_text_field($stripeSubscriptionId)
+                    ),
+                ));
+            }
+        }
+
+        // Keep the Stripe ID on the row so it can still be traced if the cancel above failed.
+        $subscriptionUpdate = array('status' => 'cancelled');
+        if (is_string($stripeSubscriptionId) && $stripeSubscriptionId) {
+            $subscriptionUpdate['vendor_subscriptipn_id'] = sanitize_text_field($stripeSubscriptionId);
+        }
+
+        foreach ($intentedSubscriptions as $subscription) {
+            $subscriptionModel->updateSubscription($subscription->id, $subscriptionUpdate);
+        }
+
+        $submission = (new Submission())->getSubmission($submission->id);
+
+        do_action('wppayform/form_submission_activity_start', $submission->form_id);
+        do_action('wppayform/after_payment_status_change', $submission->id, 'failed');
+
+        // Stripe's message follows the reason with advice for the merchant ("Collect a new
+        // mandate..."). Keep the first sentence and the failure code, e.g. "(invalid_account_number)".
+        $lastError = $intent->last_payment_error ?? null;
+        $reason = preg_split('/(?<=[.!?])\s+/', trim((string) ($lastError->message ?? '')), 2)[0];
+        $code = $lastError->decline_code ?? $lastError->code ?? '';
+        if ($code) {
+            $reason = trim($reason . ' (' . $code . ')');
+        }
+        if ($reason === '') {
+            $reason = __('Unknown error', 'wp-payment-form');
+        }
+
+        SubmissionActivity::createActivity(array(
+            'form_id'       => $submission->form_id,
+            'submission_id' => $submission->id,
+            'type'          => 'info',
+            'created_by'    => 'Paymattic BOT',
+            'content'       => sprintf(
+                /* translators: %s: failure reason from Stripe */
+                __('Delayed payment failed in Stripe. Reason: %s', 'wp-payment-form'),
+                sanitize_text_field($reason)
+            ),
+        ));
+
+        do_action('wppayform/form_payment_failed_stripe', $submission->form_id, $submission, $transaction);
+        do_action('wppayform/form_payment_failed', $submission, $submission->form_id, $transaction, 'stripe');
+    }
+
+    /**
+     * Move a submission from a pre-payment status to $status. The database applies the
+     * conditional UPDATE once, so exactly one racing request gets a row back.
+     * A whitelist, not "!= paid": a refunded, partially-refunded or authorized submission
+     * must never be pulled back to paid by a late or redelivered event.
+     */
+    private function claimCheckoutCompletion($submissionId, $status, $paymentMode, $fromStatuses = ['pending', 'intented', 'failed'])
+    {
+        $claimed = Submission::where('id', $submissionId)
+            ->whereIn('payment_status', $fromStatuses)
+            ->update([
+                'payment_status' => $status,
+                'payment_mode'   => $paymentMode,
+                'updated_at'     => current_time('mysql'),
+            ]);
+
+        return $claimed > 0;
     }
 
     public function maybeSetCancelAt($subscription, $stripeSub, $formId = false)
@@ -629,12 +805,18 @@ class StripeHostedHandler extends StripeHandler
         }
         $confirmation = ConfirmationHelper::getFormConfirmation($submission->form_id, $submission);
 
-        if ($confirmation['redirectTo'] == 'customUrl' && $confirmation['customUrl']) {
+        // Confirmation redirects and the confirmation message are for a settled payment.
+        // A list of settled statuses, not "not pending": processing, abandoned or any status
+        // added through wppayform/available_payment_statuses gets the status page below.
+        $isSettled = in_array($submission->payment_status, ['paid', 'authorized', 'refunded', 'partially-refunded'], true);
+        $isProcessing = in_array($submission->payment_status, ['pending', 'intented', 'processing'], true);
+
+        if ($isSettled && $confirmation['redirectTo'] == 'customUrl' && $confirmation['customUrl']) {
             wp_redirect($confirmation['customUrl']);
             exit();
-        }    
-        
-        if ($confirmation['redirectTo'] == 'customPost' && $confirmation['customPage']) {
+        }
+
+        if ($isSettled && $confirmation['redirectTo'] == 'customPost' && $confirmation['customPage']) {
             $postId = $confirmation['customPage'];
             $postUrl = get_permalink($postId);
             $postUrl = add_query_arg('wpf_hash', $submission->submission_hash, $postUrl);
@@ -644,11 +826,31 @@ class StripeHostedHandler extends StripeHandler
         // get post url from post id
         $postUrl = get_permalink($submission->form_id);
 
-        $title = __('Payment has been successfully completed', 'wp-payment-form');
-
-        $paymentHeader = apply_filters('wppayform/payment_success_title', $title, $submission);
+        // markPaymentSuccess() has already settled a paid session. A submission still pending
+        // here is a delayed method (SEPA Direct Debit, ACH, Bacs) that the webhook settles later.
+        if ($isSettled) {
+            $title = __('Payment has been successfully completed', 'wp-payment-form');
+            $paymentHeader = apply_filters('wppayform/payment_success_title', $title, $submission);
+            $this->setBrowserTitle(__('Payment Success', 'wp-payment-form'));
+        } elseif ($isProcessing) {
+            $title = __('Your payment is being processed', 'wp-payment-form');
+            $paymentHeader = apply_filters('wppayform/payment_processing_title', $title, $submission);
+            $this->setBrowserTitle(__('Payment Processing', 'wp-payment-form'));
+        } else {
+            // A declined delayed debit reopened from the return link, or an abandoned payment.
+            $title = __('Your payment could not be completed', 'wp-payment-form');
+            $paymentHeader = apply_filters('wppayform/payment_failed_title', $title, $submission);
+            $this->setBrowserTitle(__('Payment Failed', 'wp-payment-form'));
+        }
         echo '<div class="frameless_body_header">' . esc_html($paymentHeader) . '</div>';
-        echo do_shortcode($confirmation['messageToShow']);
+        // The form's confirmation message is written for a successful payment.
+        if ($isSettled) {
+            echo do_shortcode($confirmation['messageToShow']);
+        } elseif ($isProcessing) {
+            $message = __('Your bank is still confirming this payment, which can take a few business days. The payment is complete once it clears.', 'wp-payment-form');
+            $message = apply_filters('wppayform/payment_processing_message', $message, $submission);
+            echo '<p>' . esc_html($message) . '</p>';
+        }
         return;
     }
 
@@ -668,8 +870,20 @@ class StripeHostedHandler extends StripeHandler
 
         $title = __('Payment has been failed', 'wp-payment-form');
         $paymentHeader = apply_filters('wppayform/payment_success_title', $title, $submission);
+        $this->setBrowserTitle(__('Payment Failed', 'wp-payment-form'));
         echo '<div class="frameless_body_header">' . esc_html($paymentHeader) . '</div>';
         return;
+    }
+
+    /**
+     * The frameless page renders its body before its header, so the status the body
+     * shows can name the browser title. Priority 5 leaves site filters the last word.
+     */
+    private function setBrowserTitle($label)
+    {
+        add_filter('wppayform/frameless_browser_title', function () use ($label) {
+            return $label . ' - ' . get_bloginfo('name');
+        }, 5);
     }
 
     
@@ -797,6 +1011,12 @@ class StripeHostedHandler extends StripeHandler
         );
 
         foreach (array_reverse($session->data) as $invoice) {
+            // A draft invoice (the upcoming renewal) has not been charged yet, and a void
+            // one never will be. Recording either adds a payment row that inflates
+            // bill_count and payment_total; the renewal is recorded once it is paid.
+            if (in_array($invoice->status ?? '', ['draft', 'void'], true)) {
+                continue;
+            }
             $subsSuccess = new PaymentSuccessHandler();
             $subsSuccess->processSubscriptionsSuccess($subscriptions, $invoice, $submission, true);
         }

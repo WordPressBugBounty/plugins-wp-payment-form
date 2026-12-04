@@ -167,7 +167,7 @@ abstract class BaseComponent
         <?php
     }
 
-    public function renderPhoneInput($element, $form)
+    public function renderPhoneInput($element, $form, $idSuffix = '')
     {
         $fieldOptions = Arr::get($element, 'field_options', false);
         $disable = Arr::get($fieldOptions, 'disable', false);
@@ -179,7 +179,7 @@ abstract class BaseComponent
         }
         $controlClass = $this->elementControlClass($element);
         $inputClass = $this->elementInputClass($element);
-        $inputId = 'wpf_input_' . $form->ID . '_' . str_replace([' ', '[', ']'], '_', $element['id']);
+        $inputId = 'wpf_input_' . $form->ID . '_' . str_replace([' ', '[', ']'], '_', $element['id']) . $idSuffix;
 
         $attributes = array(
             'value'        => $default__value,
@@ -203,7 +203,7 @@ abstract class BaseComponent
         <div field_name="<?php echo esc_html($element['id']); ?>" style="display: <?php echo esc_attr($hidden_attr); ?>"
              data-element_type="<?php echo esc_attr($this->elementName); ?>"
              class="<?php echo esc_attr($controlClass); ?>">
-            <?php $this->buildLabel($fieldOptions, $form, array('for' => $inputId)); ?>
+            <?php $this->buildLabel($fieldOptions, $form, array('for' => $attributes['id'])); ?>
             <div class="wpf_input_content">
                 <input style="padding-left: 65px;" <?php $this->printAttributes($attributes); ?> />
                 <input <?php $this->printAttributes($hidden_attributes); ?> />

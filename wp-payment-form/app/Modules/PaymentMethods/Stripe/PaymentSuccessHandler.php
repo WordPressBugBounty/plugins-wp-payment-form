@@ -54,13 +54,9 @@ class PaymentSuccessHandler
 
             // We have to calculate the payment total
 
-            $paymentIntentId = '';
-            if (!empty($invoice->payment_intent)) {
-                $paymentIntentId = is_object($invoice->payment_intent)
-                    ? (isset($invoice->payment_intent->id) ? $invoice->payment_intent->id : '')
-                    : (string) $invoice->payment_intent;
-            }
-
+            // Same keys the webhook uses, so an invoice paid without a charge is not
+            // recorded a second time on sync.
+            $paymentKeys = Invoice::paymentKeys($invoice);
             $transactionItem = [
                 'form_id' => $submission->form_id,
                 'user_id' => $submission->user_id,
@@ -68,7 +64,7 @@ class PaymentSuccessHandler
                 'subscription_id' => $subscription->id,
                 'transaction_type' => 'subscription',
                 'payment_method' => 'stripe',
-                'charge_id' => $invoice->charge,
+                'charge_id' => $paymentKeys['charge_id'],
                 'payment_total' => $totalAmount,
                 'status' => $invoice->status,
                 'currency' => $invoice->currency,
@@ -76,7 +72,7 @@ class PaymentSuccessHandler
                 'payment_note' => maybe_serialize($invoice),
                 'created_at' => wp_date('Y-m-d H:i:s', $invoice->created),
                 'updated_at' => wp_date('Y-m-d H:i:s', $invoice->created),
-                '_alt_charge_ids' => array_filter([$paymentIntentId]),
+                '_alt_charge_ids' => $paymentKeys['alt_charge_ids'],
             ];
             $subscriptionTransactionModel->maybeInsertCharge($transactionItem);
         }

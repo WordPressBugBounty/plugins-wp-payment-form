@@ -142,7 +142,7 @@ class GiftAidDeclarationPdf
 
         $payload = $raw ? Protector::decrypt(base64_decode($raw)) : '';
         if (!$payload || strpos($payload, '|') === false) {
-            wp_send_json_error(['message' => __('Invalid request.', 'wp-payment-form')], 403);
+            PublicLinkResponse::expired();
         }
 
         // Token payload is "submissionId|issuedAt" — reject expired links so a
@@ -152,7 +152,7 @@ class GiftAidDeclarationPdf
         $issuedAt     = absint($issuedPart);
 
         if (!$submissionId || !$issuedAt || (time() - $issuedAt) > (7 * DAY_IN_SECONDS)) {
-            wp_send_json_error(['message' => __('This download link is invalid or has expired.', 'wp-payment-form')], 403);
+            PublicLinkResponse::expired();
         }
 
         $this->render($submissionId);

@@ -1,6 +1,7 @@
 <?php
 namespace WPPayForm\App\Modules\Debug;
 
+use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\Framework\Support\Arr;
 
 class Debug
@@ -125,16 +126,16 @@ class Debug
         $hasPro = defined('WPPAYFORMHASPRO') && WPPAYFORMHASPRO;
         $proInfo = array();
         if ($hasPro) {
-            $licenceStatus = get_option('_wppayform_pro_license_status', false);
+            $licenceStatus = GeneralSettings::getProLicenseStatus();
             $proInfo = array (
                 "has_pro" => array(
                     "label" => "Pro version",
-                    "result" => WPPAYFORM_VERSION
+                    "result" => defined('WPPAYFORMPRO_VERSION') ? WPPAYFORMPRO_VERSION : WPPAYFORM_VERSION
                 ),
                 "licence" => array(
                     "label" => "Licence",
                     "result"=> $licenceStatus,
-                    "status" => $licenceStatus ? 'ok' : 'warn'
+                    "status" => 'valid' === $licenceStatus ? 'ok' : 'warn'
                 )
             );
         };

@@ -121,41 +121,14 @@ class StripeListener
         if ($eventId) {
             status_header(200);
             try {
-                // TR-STR-2: Now safe — extract form_id from body to support per-form Stripe keys
-                $formId = $event->data->object->metadata->form_id ?? null;
-                if ($formId) {
-                    $stripe = new Stripe();
-                    ApiRequest::set_secret_key($stripe->getSecretKey(intval($formId)));
-                }
-
-                $event = $this->retrive($eventId);
+                $event = $this->fetchVerifiedEvent($event);
 
                 if (is_wp_error($event)) {
                     error_log('[WPF-LITE-IPN] retrive() WP_Error: ' . $event->get_error_message());
                 }
 
-                if ($event && !is_wp_error($event)) {
-                    $eventType = $event->type;
-                    if ($eventType == 'charge.succeeded') {
-                        $this->handleChargeSucceeded($event);
-                    } elseif ($eventType == 'charge.captured') {
-                        $this->handleChargeCaptured($event->data->object);
-                    } elseif ($eventType == 'invoice.payment_succeeded') {
-                        $this->maybeHandleSubscriptionPayment($event);
-                    } elseif ($eventType == 'charge.refunded') {
-                        $this->handleChargeRefund($event);
-                    } elseif ($eventType == 'customer.subscription.deleted') {
-                        $this->handleSubscriptionCancelled($event);
-                    } elseif ($eventType == 'checkout.session.completed') {
-                        $this->handleCheckoutSessionCompleted($event);
-                    } elseif ($eventType == 'payment_intent.succeeded') {
-                        // Handle payment_intent.succeeded for bank transfers and other payment methods
-                        $this->handlePaymentIntentSucceeded($event);
-                    } elseif ($eventType == 'charge.failed') {
-                        $this->handleChargeFailed($event);
-                    } elseif ($eventType == 'invoice.payment_failed') {
-                        $this->handleSubscriptionPaymentFailed($event);
-                    }
+                if ($event && !is_wp_error($event) && !empty($event->type)) {
+                    $this->handleEvent($event);
                 }
             } catch (\Exception $e) {
                 return; // No event found for this account
@@ -165,6 +138,104 @@ class StripeListener
             die('-1'); // Failed
         }
         die('1');
+    }
+
+    /**
+     * Re-fetch the posted event from Stripe so only real events are processed.
+     *
+     * The key follows the event's own mode: a live event must be fetched with
+     * the live key even while the site is in test mode (and the other way
+     * round), or Stripe answers "no such event" and the event is dropped. The
+     * posted body is untrusted, so it only picks which of our own keys to use;
+     * the fetched event is the one handled. If that key cannot see the event,
+     * the current-mode key is tried, as before.
+     */
+    private function fetchVerifiedEvent($postedEvent)
+    {
+        // TR-STR-2: form_id from the body selects per-form Stripe keys (pro).
+        $formId = $this->getEventFormId($postedEvent);
+        $formId = $formId ? absint($formId) : false;
+        $stripe = new Stripe();
+
+        $eventMode = null;
+        if (isset($postedEvent->livemode)) {
+            $eventMode = $postedEvent->livemode ? 'live' : 'test';
+        }
+
+        $currentKey = $stripe->getSecretKey($formId);
+        $eventKey = $eventMode ? $stripe->getSecretKey($formId, $eventMode) : $currentKey;
+
+        ApiRequest::set_secret_key($eventKey ?: $currentKey);
+        $event = $this->retrive($postedEvent->id);
+
+        $found = $event && !is_wp_error($event) && !empty($event->id) && empty($event->error);
+        if (!$found && $eventKey && $eventKey !== $currentKey) {
+            ApiRequest::set_secret_key($currentKey);
+            $event = $this->retrive($postedEvent->id);
+        }
+
+        return $event;
+    }
+
+    /**
+     * Events a webhook endpoint must send for every handler below to run.
+     * invoice.paid is accepted too (Connect registers it) but is not required.
+     */
+    const WEBHOOK_EVENTS = array(
+        'charge.succeeded',
+        'charge.captured',
+        'charge.refunded',
+        'charge.failed',
+        'invoice.payment_succeeded',
+        'invoice.payment_failed',
+        'customer.subscription.deleted',
+        'checkout.session.completed',
+        'checkout.session.async_payment_succeeded',
+        'checkout.session.async_payment_failed',
+        'payment_intent.succeeded',
+    );
+
+    /**
+     * URL Stripe posts webhook events to. Shared by the settings screen and the
+     * Connect broker (set_webhook) so both always name the same endpoint.
+     */
+    public static function webhookUrl()
+    {
+        return site_url('?wpf_stripe_listener=1');
+    }
+
+
+    /**
+     * Route a verified event to its handler.
+     */
+    private function handleEvent($event)
+    {
+        $eventType = $event->type;
+        if ($eventType == 'charge.succeeded') {
+            $this->handleChargeSucceeded($event);
+        } elseif ($eventType == 'charge.captured') {
+            $this->handleChargeCaptured($event->data->object);
+        } elseif ($eventType == 'invoice.payment_succeeded' || $eventType == 'invoice.paid') {
+            // Stripe Connect registers invoice.paid (not invoice.payment_succeeded) on the
+            // connected account. Both describe the same renewal; maybeInsertCharge dedups
+            // by charge id, so a site that receives both records the renewal once.
+            $this->maybeHandleSubscriptionPayment($event);
+        } elseif ($eventType == 'charge.refunded') {
+            $this->handleChargeRefund($event);
+        } elseif ($eventType == 'customer.subscription.deleted') {
+            $this->handleSubscriptionCancelled($event);
+        } elseif ($eventType == 'checkout.session.completed' || $eventType == 'checkout.session.async_payment_succeeded') {
+            $this->handleCheckoutSessionCompleted($event);
+        } elseif ($eventType == 'checkout.session.async_payment_failed') {
+            $this->handleCheckoutSessionAsyncFailed($event);
+        } elseif ($eventType == 'payment_intent.succeeded') {
+            // Handle payment_intent.succeeded for bank transfers and other payment methods
+            $this->handlePaymentIntentSucceeded($event);
+        } elseif ($eventType == 'charge.failed') {
+            $this->handleChargeFailed($event);
+        } elseif ($eventType == 'invoice.payment_failed') {
+            $this->handleSubscriptionPaymentFailed($event);
+        }
     }
 
     // This is an onetime payment success
@@ -412,28 +483,9 @@ class StripeListener
             $totalAmount = intval($totalAmount * 100);
         }
 
-        $paymentIntentId = '';
-        if (!empty($data->payment_intent)) {
-            $paymentIntentId = is_object($data->payment_intent)
-                ? (isset($data->payment_intent->id) ? $data->payment_intent->id : '')
-                : (string) $data->payment_intent;
-        }
-
-        // Resolve a real, linkable Stripe payment id for this renewal. The re-fetched
-        // (version-pinned) invoice normally exposes the charge (ch_...) — the same id the
-        // creation/sync flows store, so dedup matches and the admin link resolves. Fall
-        // back to the payment intent (pi_..., still a valid Stripe object), and only as an
-        // absolute last resort the invoice id (in_..., unique but not linkable).
-        $chargeId = '';
-        if (!empty($data->charge)) {
-            $chargeId = is_object($data->charge) ? ($data->charge->id ?? '') : (string) $data->charge;
-        }
-        if (!$chargeId && $paymentIntentId) {
-            $chargeId = $paymentIntentId;
-        }
-        if (!$chargeId) {
-            $chargeId = $data->id;
-        }
+        // Same keys the sync and creation flows use (charge, then payment intent, then
+        // invoice id), so an invoice paid without a charge is still recorded only once.
+        $paymentKeys = Invoice::paymentKeys($data);
 
         $transactionId = $subscriptionTransaction->maybeInsertCharge([
             'form_id' => $submission->form_id,
@@ -442,7 +494,7 @@ class StripeListener
             'subscription_id' => $subscription->id,
             'transaction_type' => 'subscription',
             'payment_method' => 'stripe',
-            'charge_id' => $chargeId,
+            'charge_id' => $paymentKeys['charge_id'],
             'payment_total' => $totalAmount,
             'status' => $data->status,
             'currency' => $submission->currency,
@@ -450,33 +502,56 @@ class StripeListener
             'payment_note' => maybe_serialize($data),
             'created_at' => gmdate('Y-m-d H:i:s', $data->created),
             'updated_at' => gmdate('Y-m-d H:i:s', $data->created),
-            '_alt_charge_ids' => array_filter([$paymentIntentId]),
+            '_alt_charge_ids' => $paymentKeys['alt_charge_ids'],
         ]);
 
         $transaction = $subscriptionTransaction->getTransaction($transactionId);
 
         $subscriptionModel = new Subscription();
 
-        $subscriptionModel->updateSubscription($subscription->id, [
-            'status' => 'active'
-        ]);
+        // A redelivered, paired (invoice.paid + invoice.payment_succeeded) or late event
+        // must not reopen a subscription that already reached a final status.
+        $finalStatuses = ['completed', 'cancelled'];
+
+        Subscription::where('id', $subscription->id)
+            ->whereNotIn('status', $finalStatuses)
+            ->update([
+                'status'     => 'active',
+                'updated_at' => current_time('mysql'),
+            ]);
 
         $mainSubscription = $subscriptionModel->getSubscription($subscription->id);
 
         $isNewPayment = $subscription->bill_count != $mainSubscription->bill_count;
 
-        // Check For Payment EOT
-        if ($mainSubscription->bill_times && $mainSubscription->bill_count >= $mainSubscription->bill_times) {
+        // Check For Payment EOT. Skip if the subscription already reached a final status.
+        if (
+            $mainSubscription->bill_times
+            && $mainSubscription->bill_count >= $mainSubscription->bill_times
+            && !in_array($mainSubscription->status, $finalStatuses, true)
+        ) {
 
             // We have to cancel this subscription as total bill times done
             $response = ApiRequest::request([
                 'cancel_at_period_end' => 'true'
             ], 'subscriptions/' . $mainSubscription->vendor_subscriptipn_id, 'POST');
 
-            if (!is_wp_error($response)) {
-                $subscriptionModel->updateSubscription($mainSubscription->id, [
-                    'status' => 'completed'
+            // ApiRequest returns Stripe error bodies as plain objects, so require Stripe to
+            // confirm the cancel. On failure the status stays active and the next event retries.
+            $cancelConfirmed = !is_wp_error($response)
+                && empty($response->error)
+                && !empty($response->cancel_at_period_end);
+
+            // Claim the transition atomically so two racing events cannot both run
+            // the completion side effects (activity, hooks, emails).
+            $claimed = $cancelConfirmed && Subscription::where('id', $mainSubscription->id)
+                ->whereNotIn('status', $finalStatuses)
+                ->update([
+                    'status'     => 'completed',
+                    'updated_at' => current_time('mysql'),
                 ]);
+
+            if ($claimed) {
                 SubmissionActivity::createActivity(array(
                     'form_id' => $submission->form_id,
                     'submission_id' => $submission->id,
@@ -726,8 +801,8 @@ class StripeListener
     }
 
     /**
-     * Handle Checkout Session Completed
-     * This handles bank transfers and other payment methods in hosted checkout
+     * Handle checkout.session.completed and checkout.session.async_payment_succeeded.
+     * The session is re-fetched; handleCheckoutSessionSuccess() settles it only once it is paid.
      */
     private function handleCheckoutSessionCompleted($event)
     {
@@ -745,19 +820,56 @@ class StripeListener
             return;
         }
 
+        // Fetch with the verified event's mode, not the site's current mode.
+        $eventMode = isset($event->livemode) ? ($event->livemode ? 'live' : 'test') : null;
+
         $session = CheckoutSession::retrive($data->id, [
             'expand' => [
                 'subscription.latest_invoice.payment_intent',
                 'payment_intent'
             ]
-        ], $submission->form_id);
+        ], $submission->form_id, $eventMode);
 
-        if (!$session) {
+        if (!$session || is_wp_error($session) || !empty($session->error)) {
             return;
         }
         
         $stripeHostedHandler = new StripeHostedHandler();
         $stripeHostedHandler->handleCheckoutSessionSuccess($submission, $session);
+    }
+
+    /**
+     * Handle checkout.session.async_payment_failed: a delayed debit (SEPA, ACH, Bacs) was
+     * declined after checkout. The session is re-fetched; handleCheckoutSessionFailed()
+     * checks it is the submission's current, completed, unpaid session before failing it.
+     */
+    private function handleCheckoutSessionAsyncFailed($event)
+    {
+        $data = $event->data->object;
+
+        $submissionId = $data->client_reference_id ?? null;
+
+        if (!$submissionId || empty($data->id)) {
+            return;
+        }
+
+        $submissionModel = new Submission();
+        $submission = $submissionModel->getSubmission($submissionId);
+        if (!$submission) {
+            return;
+        }
+
+        $eventMode = isset($event->livemode) ? ($event->livemode ? 'live' : 'test') : null;
+
+        $session = CheckoutSession::retrive($data->id, [
+            'expand' => ['payment_intent', 'subscription.latest_invoice.payment_intent']
+        ], $submission->form_id, $eventMode);
+
+        if (!$session || is_wp_error($session) || !empty($session->error)) {
+            return;
+        }
+
+        (new StripeHostedHandler())->handleCheckoutSessionFailed($submission, $session);
     }
 
     /**
@@ -806,9 +918,9 @@ class StripeListener
                     'subscription.latest_invoice.payment_intent',
                     'payment_intent'
                 ]
-            ], $submission->form_id);
+            ], $submission->form_id, isset($event->livemode) ? ($event->livemode ? 'live' : 'test') : null);
             
-            if ($session) {
+            if ($session && !is_wp_error($session) && empty($session->error)) {
                 $stripeHostedHandler = new StripeHostedHandler();
                 $stripeHostedHandler->handleCheckoutSessionSuccess($submission, $session);
             }
@@ -832,7 +944,8 @@ class StripeListener
         $transaction = Transaction::where('charge_id', $chargeId)
             ->where('payment_method', 'stripe')
             ->first();
-        if (!$transaction) {
+        // Stripe redelivers events; a failure already recorded must not notify again.
+        if (!$transaction || $transaction->status === 'failed') {
             return;
         }
         // update transaction status to failed
@@ -840,8 +953,13 @@ class StripeListener
             ->update([
                 'status' => 'failed'
             ]);
-        do_action('wppayform/form_payment_failed_stripe', $transaction->submission_id, 'failed');
-        do_action('wppayform/form_payment_failed', $transaction->submission_id, 'failed');
+        $transaction->status = 'failed';
+
+        $submission = (new Submission())->getSubmission($transaction->submission_id);
+        if ($submission) {
+            do_action('wppayform/form_payment_failed_stripe', $submission->form_id, $submission, $transaction);
+            do_action('wppayform/form_payment_failed', $submission, $submission->form_id, $transaction, 'stripe');
+        }
         // create submission activity
         do_action('wppayform/form_submission_activity_start', $transaction->form_id);
         SubmissionActivity::createActivity(array(
@@ -852,6 +970,16 @@ class StripeListener
             /* translators: %s: failure reason message */
             'content' => sprintf(__('Payment Failed in Stripe. Reason: %s', 'wp-payment-form'), $data->failure_message ?? 'Unknown error')
         ));
+    }
+
+    /**
+     * The plugin writes the form ID to Stripe metadata as "Form ID".
+     */
+    private function getEventFormId($event)
+    {
+        $metadata = $event->data->object->metadata ?? null;
+
+        return $metadata->{'Form ID'} ?? ($metadata->form_id ?? null);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace WPPayForm\App\Modules\Builder;
 
 use WPPayForm\Framework\Support\Arr;
 use WPPayForm\App\Services\GeneralSettings;
+use WPPayForm\App\Services\FormElementScanner;
 use WPPayForm\App\Models\Form;
 use WPPayForm\App\Http\Controllers\FormController;
 use WPPayForm\App\Models\DemoForms;
@@ -265,6 +266,10 @@ class Render
         );
 
         $hasPaymentField = get_post_meta($form->ID, 'wpf_has_payment_field', true) == 'yes';
+        if (!$hasPaymentField) {
+            $builderSettings = get_post_meta($form->ID, 'wppayform_paymentform_builder_settings', true);
+            $hasPaymentField = FormElementScanner::hasPaymentItem($builderSettings);
+        }
         if ($hasPaymentField) {
             $css_classes[] = 'wppayform_has_payment';
         }

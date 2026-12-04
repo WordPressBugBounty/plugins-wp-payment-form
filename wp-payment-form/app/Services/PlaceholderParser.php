@@ -158,7 +158,8 @@ class PlaceholderParser
                         $parsedData[$placeholder] = $entry->{$targetItem};
                     }
                 } elseif ($groupKey == 'pdf') {
-                    if (1 === strpos($placeholder, 'pdf.download_link.')) {
+                    // {pdf.download_link} (form's first feed) or {pdf.download_link.<feedId>}
+                    if ($targetItem === 'download_link' || 0 === strpos($targetItem, 'download_link.')) {
                        $parsedData[$placeholder] =  apply_filters('wppayform_shortcode_parser_callback_pdf.download_link.public', $targetItem, $entry);
                     }
                 }

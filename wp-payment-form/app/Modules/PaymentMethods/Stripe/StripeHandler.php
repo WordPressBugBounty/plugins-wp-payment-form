@@ -25,6 +25,27 @@ class StripeHandler
 {
     public $parnentPamentMethod = 'stripe';
 
+    /**
+     * Pro stores form switches as booleans (el-switch) or 'yes'/'no' strings.
+     */
+    public static function isSettingOn($value)
+    {
+        return in_array($value, array(true, 1, '1', 'yes', 'true', 'on'), true);
+    }
+
+    /**
+     * Metadata rows to push for a form: only while "Push Form Data to Stripe"
+     * is on. The rows stay saved when the switch is turned off.
+     */
+    public static function metaRowsToPush($formPaymentSettings)
+    {
+        if (!self::isSettingOn(Arr::get((array) $formPaymentSettings, 'push_meta_to_stripe'))) {
+            return array();
+        }
+        $rows = Arr::get((array) $formPaymentSettings, 'stripe_meta_data', array());
+        return is_array($rows) ? $rows : array();
+    }
+
     public function getMode($formId = false)
     {
         if ($formId && defined('WPPAYFORMHASPRO')) {
@@ -113,6 +134,9 @@ class StripeHandler
                     if (GeneralSettings::isZeroDecimal($submission->currency)) {
                         $totalAmount = intval($latestInvoice->total * 100);
                     }
+                    // Same keys the webhook and sync use, so a first invoice paid
+                    // without a charge (credit balance) is not recorded again on sync.
+                    $paymentKeys = Invoice::paymentKeys($latestInvoice);
                     $transactionItem = [
                         'form_id' => $submission->form_id,
                         'user_id' => $submission->user_id,
@@ -120,7 +144,8 @@ class StripeHandler
                         'subscription_id' => $subscriptionItem->id,
                         'transaction_type' => 'subscription',
                         'payment_method' => 'stripe',
-                        'charge_id' => $latestInvoice->charge,
+                        'charge_id' => $paymentKeys['charge_id'],
+                        '_alt_charge_ids' => $paymentKeys['alt_charge_ids'],
                         'payment_total' => $totalAmount,
                         'status' => $latestInvoice->status,
                         'currency' => $latestInvoice->currency,

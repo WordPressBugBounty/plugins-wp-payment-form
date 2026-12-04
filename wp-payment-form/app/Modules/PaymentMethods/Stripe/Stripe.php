@@ -7,6 +7,7 @@ use WPPayForm\App\Services\AccessControl;
 use WPPayForm\Framework\Support\Arr;
 use WPPayFormPro\Classes\PaymentsHelper;
 use WPPayForm\App\Modules\PaymentMethods\PaymentHelper;
+use WPPayForm\App\Modules\PaymentMethods\Stripe\Connect\ConnectConfig;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -22,6 +23,9 @@ class Stripe
     {
         // Register The Component
         new StripeCardElementComponent();
+
+        // Stripe Connect OAuth callback (admin_init)
+        ConnectConfig::register();
 
         // Register The Action and Filters
         add_filter('wppayform/parsed_entry', array($this, 'addAddressToView'), 10, 2);
@@ -255,6 +259,7 @@ class Stripe
         }
         AccessControl::checkAndPresponseError('set_payment_settings', 'global');
         $defaults = array(
+            'provider' => '',
             'payment_mode' => 'test',
             'live_pub_key' => '',
             'live_secret_key' => '',
@@ -267,29 +272,92 @@ class Stripe
             'is_encrypted' => 'no'
         );
         $settings = $this->mapper($defaults, $request, false);
-        // Validate the data first
-        $mode = Arr::get($settings, 'payment_mode');
-        if ($mode == 'test') {
-            // We require test keys
-            if (empty(Arr::get($settings, 'test_pub_key')) || empty(Arr::get($settings, 'test_secret_key'))) {
-                wp_send_json_error(array(
-                    'message' => __('Please provide Test Publishable key and Test Secret Key', 'wp-payment-form')
-                ), 423);
+
+        $data = $this->storePaymentSettings($settings);
+
+        if (is_wp_error($data)) {
+            wp_send_json_error(array(
+                'message' => $data->get_error_message()
+            ), 423);
+        }
+
+        do_action('wppayform/after_save_stripe_settings', $data);
+
+        return array(
+            'message' => __('Settings successfully updated', 'wp-payment-form')
+        );
+    }
+
+    /**
+     * Validate the mapped values, merge them with the stored settings and save.
+     *
+     * @param array $settings mapped request values
+     * @return array|\WP_Error the stored settings, or the validation error
+     */
+    private function storePaymentSettings(array $settings)
+    {
+        $maskedPlaceholder = '••••••••';
+        $existingSettings  = get_option('wppayform_stripe_payment_settings', array());
+        $existingSettings  = is_array($existingSettings) ? $existingSettings : array();
+
+        // Stripe Connect: the provider comes from an allowlist; a missing value keeps the stored one.
+        $oldProvider       = self::effectiveProvider($existingSettings);
+        $requestedProvider = sanitize_text_field(Arr::get($settings, 'provider'));
+        if ($requestedProvider === '') {
+            $provider = $oldProvider;
+        } else {
+            $provider = in_array($requestedProvider, array('api_keys', 'connect'), true) ? $requestedProvider : 'api_keys';
+        }
+        if (ConnectConfig::isDisabled()) {
+            $provider = 'api_keys';
+        }
+
+        // Leaving Connect: the stored OAuth tokens must not carry over as API keys,
+        // so the masked placeholder counts as empty and real keys are required.
+        // Only a mode with an account id holds a token; a never-connected mode keeps its manual key.
+        // Read the stored value: effectiveProvider() reports api_keys once Connect is disabled.
+        $switchedFromConnect = Arr::get($existingSettings, 'provider') === 'connect' && $provider === 'api_keys';
+        if ($switchedFromConnect) {
+            foreach (array('test', 'live') as $keyMode) {
+                if (empty(Arr::get($existingSettings, $keyMode . '_account_id'))) {
+                    continue;
+                }
+                if (sanitize_text_field(Arr::get($settings, $keyMode . '_secret_key')) !== $maskedPlaceholder) {
+                    continue;
+                }
+                $settings[$keyMode . '_secret_key'] = '';
+                // The Connect publishable key goes with its token; an edited one is kept.
+                if (sanitize_text_field(Arr::get($settings, $keyMode . '_pub_key')) === Arr::get($existingSettings, $keyMode . '_pub_key')) {
+                    $settings[$keyMode . '_pub_key'] = '';
+                }
             }
         }
 
-        if ($mode == 'live' && !$this->isStripeKeysDefined()) {
-            if (empty(Arr::get($settings, 'live_pub_key')) || empty(Arr::get($settings, 'live_secret_key'))) {
-                wp_send_json_error(array(
-                    'message' => __('Please provide Live Publishable key and Live Secret Key', 'wp-payment-form')
-                ), 423);
+        // Validate the data first
+        $mode = Arr::get($settings, 'payment_mode');
+        if ($provider === 'connect') {
+            $connectMode = $mode === 'live' ? 'live' : 'test';
+            if (empty(Arr::get($existingSettings, $connectMode . '_account_id'))) {
+                /* translators: %s: payment mode (test or live) */
+                return new \WP_Error('not_connected', sprintf(__('Stripe is not connected in %s mode.', 'wp-payment-form'), $connectMode));
+            }
+        } else {
+            if ($mode == 'test') {
+                // We require test keys
+                if (empty(Arr::get($settings, 'test_pub_key')) || empty(Arr::get($settings, 'test_secret_key'))) {
+                    return new \WP_Error('missing_keys', __('Please provide Test Publishable key and Test Secret Key', 'wp-payment-form'));
+                }
+            }
+
+            if ($mode == 'live' && !$this->isStripeKeysDefined()) {
+                if (empty(Arr::get($settings, 'live_pub_key')) || empty(Arr::get($settings, 'live_secret_key'))) {
+                    return new \WP_Error('missing_keys', __('Please provide Live Publishable key and Live Secret Key', 'wp-payment-form'));
+                }
             }
         }
 
         // CRITICAL-01: if the admin didn't change a secret key, the UI sends back
         // the masked placeholder — preserve the existing stored (encrypted) value instead.
-        $maskedPlaceholder  = '••••••••';
-        $existingSettings   = get_option('wppayform_stripe_payment_settings', array());
         $submittedLiveSecret = sanitize_text_field(Arr::get($settings, 'live_secret_key'));
         $submittedTestSecret = sanitize_text_field(Arr::get($settings, 'test_secret_key'));
 
@@ -321,23 +389,40 @@ class Stripe
             $data['disable_subscription_proration'] = sanitize_text_field(Arr::get($settings, 'disable_subscription_proration'));
         }
 
+        $encryptLiveSecret = $submittedLiveSecret !== $maskedPlaceholder;
+        $encryptTestSecret = $submittedTestSecret !== $maskedPlaceholder;
+
+        // Stripe Connect fields are owned by ConnectConfig, never by the settings form.
+        $data['provider'] = $provider;
+        foreach (array('test_account_id', 'live_account_id') as $connectKey) {
+            $data[$connectKey] = $switchedFromConnect ? '' : Arr::get($existingSettings, $connectKey, '');
+        }
+
+        if ($provider === 'connect') {
+            // Keys come from the OAuth flow; keep the stored ones whatever the request carries.
+            foreach (array('test', 'live') as $keyMode) {
+                $data[$keyMode . '_pub_key'] = Arr::get($existingSettings, $keyMode . '_pub_key', '');
+                $data[$keyMode . '_secret_key'] = Arr::get($existingSettings, $keyMode . '_secret_key', '');
+            }
+            $alreadyEncrypted = Arr::get($existingSettings, 'is_encrypted') === 'yes';
+            $encryptLiveSecret = !$alreadyEncrypted;
+            $encryptTestSecret = !$alreadyEncrypted;
+        }
+
         do_action('wppayform/before_save_stripe_settings', $data);
 
         // CRITICAL-01: only encrypt keys that were actually submitted (not preserved placeholders)
-        if ($submittedLiveSecret !== $maskedPlaceholder) {
+        if ($encryptLiveSecret) {
             $data['live_secret_key'] = PaymentHelper::encryptKey($data['live_secret_key']);
         }
-        if ($submittedTestSecret !== $maskedPlaceholder) {
+        if ($encryptTestSecret) {
             $data['test_secret_key'] = PaymentHelper::encryptKey($data['test_secret_key']);
         }
         $data['is_encrypted'] = 'yes';
 
         update_option('wppayform_stripe_payment_settings', $data, false);
-        do_action('wppayform/after_save_stripe_settings', $data);
 
-        return array(
-            'message' => __('Settings successfully updated', 'wp-payment-form')
-        );
+        return $data;
     }
 
     public function getPaymentSettings()
@@ -347,7 +432,7 @@ class Stripe
 
         return array(
             'settings' => $this->getDynamicStripeSettings(),
-            'webhook_url' => site_url('?wpf_stripe_listener=1'),
+            'webhook_url' => StripeListener::webhookUrl(),
             'is_key_defined' => $this->isStripeKeysDefined()
         );
     }
@@ -394,11 +479,40 @@ class Stripe
         return ($paymentSettings['payment_mode'] == 'live') ? 'live' : 'test';
     }
 
+    /**
+     * Which connection method applies to the stored settings, which can differ from the stored provider:
+     * a disabled Connect always means api_keys, and an invalid provider falls back to api_keys.
+     * Existing installs (keys saved, no provider) stay on api_keys;
+     * only a fresh install defaults to connect.
+     */
+    public static function effectiveProvider(array $stored)
+    {
+        if (ConnectConfig::isDisabled()) {
+            return 'api_keys';
+        }
+
+        $provider = Arr::get($stored, 'provider');
+        if (in_array($provider, array('api_keys', 'connect'), true)) {
+            return $provider;
+        }
+
+        if ($provider === null && empty($stored)) {
+            return 'connect';
+        }
+
+        return 'api_keys';
+    }
+
     // wpfGetStripePaymentSettings
     private function getStripeSettings($decrypted = true)
     {
         $settings = get_option('wppayform_stripe_payment_settings', array());
+        $settings = is_array($settings) ? $settings : array();
+        $settings['provider'] = self::effectiveProvider($settings);
         $defaults = array(
+            'provider' => '',
+            'test_account_id' => '',
+            'live_account_id' => '',
             'payment_mode' => 'test',
             'live_pub_key' => '',
             'live_secret_key' => '',
@@ -439,6 +553,16 @@ class Stripe
     private function mapSettings($settings) 
     {
         $defaults = array(
+            'provider' => array(
+                'value' => 'api_keys',
+                'label' => __('Connection Method', 'wp-payment-form'),
+                'type' => 'provider',
+                'options' => array(
+                    'connect' => __('Connect with Stripe (recommended)', 'wp-payment-form'),
+                    'api_keys' => __('Manually enter API keys', 'wp-payment-form'),
+                ),
+                'disabled' => ConnectConfig::isDisabled(),
+            ),
             'payment_mode' => array(
                 'value' => 'test',
                 'label' => __('Payment Mode', 'wp-payment-form'),
@@ -498,8 +622,9 @@ class Stripe
                 'desc' => __('Disable prorated charges on subscription cancellation', 'wp-payment-form'),
                 'tooltip' => __('When enabled, Stripe will not generate a prorated charge if a fixed-term subscription (e.g. "12-week plan") cancels mid-billing-cycle.', 'wp-payment-form'),
             ),
+            // Shown for API keys and Connect alike: the broker's webhook does not cover every listener event.
             'webhook_desc' => array(
-                'value' => "<h3>Stripe Webhook (For Subscription Payments and Place a hold on a payment) </h3> <p>In order for Stripe to function completely for subscription/recurring payments/Place a hold on a payment, you must configure your Stripe webhooks. Visit your <a href='https://dashboard.stripe.com/account/webhooks' target='_blank' rel='noopener'>account dashboard</a> to configure them. Please add a webhook endpoint for the URL below. </p><h4>Webhook URL: </h4><code> ". site_url('?wpf_stripe_listener=1') . "</code> <p>See <a href='https://paymattic.com/docs/how-to-configure-stripe-payment-gateway-in-wordpress-with-paymattic/' target='_blank' rel='noopener'>our documentation</a> for more information.</p> <div><b>Please enable the following Webhook events for this URL:</b> <ul> <li><code>charge.succeeded</code></li> <li><code>charge.captured</code></li><li><code>invoice.payment_succeeded</code></li> <li><code>invoice.payment_failed</code></li> <li><code>charge.refunded</code></li> <li><code>customer.subscription.deleted</code></li> <li><code>checkout.session.completed</code></li> </ul> </div>",
+                'value' => "<h3>Stripe Webhook (For Subscription Payments and Place a hold on a payment) </h3> <p>In order for Stripe to function completely for subscription/recurring payments/Place a hold on a payment, you must configure your Stripe webhooks. Visit your <a href='https://dashboard.stripe.com/account/webhooks' target='_blank' rel='noopener'>account dashboard</a> to configure them. Please add a webhook endpoint for the URL below. </p><h4>Webhook URL: </h4><code> ". StripeListener::webhookUrl() . "</code> <p>See <a href='https://paymattic.com/docs/how-to-configure-stripe-payment-gateway-in-wordpress-with-paymattic/' target='_blank' rel='noopener'>our documentation</a> for more information.</p> <div><b>Please enable the following Webhook events for this URL:</b> <ul> <li><code>charge.succeeded</code></li> <li><code>charge.captured</code></li><li><code>invoice.payment_succeeded</code></li> <li><code>invoice.payment_failed</code></li> <li><code>charge.refunded</code></li> <li><code>customer.subscription.deleted</code></li> <li><code>checkout.session.completed</code></li> <li><code>checkout.session.async_payment_succeeded</code></li> <li><code>checkout.session.async_payment_failed</code></li> <li><code>payment_intent.succeeded</code></li> <li><code>charge.failed</code></li> </ul> </div>",
                 'label' => __('Webhook URL', 'wp-payment-form'),
                 'type' => 'html_attr'
             ),
@@ -553,12 +678,20 @@ class Stripe
         return $paymentSettings['test_pub_key'];
     }
 
-    public function getSecretKey($formId = false)
+    /**
+     * @param int|false   $formId
+     * @param string|null $mode 'live' or 'test' to pick that mode's key; null follows the configured mode.
+     */
+    public function getSecretKey($formId = false, $mode = null)
     {
+        if ($mode !== null) {
+            $mode = $mode === 'live' ? 'live' : 'test';
+        }
+
         if ($formId && defined('WPPAYFORMHASPRO')) {
             $formPaymentSettings = (new PaymentsHelper())->getPaymentSettings($formId, 'admin');
             if (Arr::get($formPaymentSettings, 'stripe_account_type') == 'custom') {
-                if ($this->getMode($formId) == 'test') {
+                if (($mode ?: $this->getMode($formId)) == 'test') {
                     return Arr::get($formPaymentSettings, 'stripe_custom_config.test_secret_key');
                 }
                 return Arr::get($formPaymentSettings, 'stripe_custom_config.secret_key');
@@ -567,7 +700,7 @@ class Stripe
 
         $paymentSettings = $this->getStripeSettings();
 
-        if ($paymentSettings['payment_mode'] == 'live') {
+        if (($mode ?: $paymentSettings['payment_mode']) == 'live') {
             if ($this->isStripeKeysDefined()) {
                 return WP_PAY_FORM_STRIPE_SECRET_KEY;
             } else {

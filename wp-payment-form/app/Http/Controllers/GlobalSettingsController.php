@@ -5,6 +5,7 @@ namespace WPPayForm\App\Http\Controllers;
 use WPPayForm\App\Models\Form;
 use WPPayForm\App\Models\GlobalSettings;
 use WPPayForm\App\Modules\PaymentMethods\Stripe\Stripe;
+use WPPayForm\App\Modules\PaymentMethods\Stripe\Connect\ConnectConfig;
 use WPPayForm\App\Modules\PaymentMethods\Offline\OfflineSettings;
 use WPPayForm\App\Services\AccessControl;
 use WPPayForm\App\Services\GeneralSettings;
@@ -394,6 +395,36 @@ class GlobalSettingsController extends Controller
     public function saveStripe()
     {
         return (new Stripe())->savePaymentSettings($this->request->all());
+    }
+
+    public function stripeConnectInfo()
+    {
+        AccessControl::checkAndPresponseError('set_payment_settings', 'global');
+        return ConnectConfig::getConnectConfig();
+    }
+
+    public function stripeDisconnect()
+    {
+        AccessControl::checkAndPresponseError('set_payment_settings', 'global');
+        $mode = $this->request->get('mode') === 'live' ? 'live' : 'test';
+        $result = ConnectConfig::disconnect($mode);
+
+        if (is_wp_error($result)) {
+            return $this->sendError([
+                'message' => $result->get_error_message()
+            ], 422);
+        }
+
+        return [
+            'message' => __('Stripe account has been disconnected.', 'wp-payment-form')
+        ];
+    }
+
+    public function stripeConnectPreflight()
+    {
+        AccessControl::checkAndPresponseError('set_payment_settings', 'global');
+        $mode = $this->request->get('mode') === 'live' ? 'live' : 'test';
+        return ConnectConfig::preflight($mode);
     }
 
     public function forms()
