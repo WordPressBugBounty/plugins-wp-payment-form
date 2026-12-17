@@ -147,6 +147,7 @@ class DonationComponent extends BaseComponent
                         )
                     ),
                     'allow_custom_amount' => 'no',
+                    'min_custom_amount' => '',
                     'allow_recurring' => 'no',
                     'bill_time_max' => '0',
                     'interval_label' => 'I would like to recurring donation',
@@ -440,6 +441,16 @@ class DonationComponent extends BaseComponent
                         <input <?php echo $this->builtAttributes($attributes); ?> style="display: none" />
                     <?php } ?>
                 </div>
+                <?php
+                $minCustomCents = wpPayFormConverToCents(floatval(Arr::get($pricingDetails, 'min_custom_amount', 0)));
+                if ($allowCustomAmount && $isPro && $minCustomCents > 0) : ?>
+                    <small class="wpf_donation_min_amount_hint" data-min_cents="<?php echo esc_attr($minCustomCents); ?>" style="display: none;">
+                        <?php
+                        /* translators: %s: minimum custom donation amount, formatted with the currency sign */
+                        echo esc_html(sprintf(__('Minimum custom amount: %s', 'wp-payment-form'), wpPayFormFormattedMoney($minCustomCents, $currencySettings)));
+                        ?>
+                    </small>
+                <?php endif; ?>
             </div>
             <br/>
             <div class="wpf_input_content wpf_donation_controls_radio">

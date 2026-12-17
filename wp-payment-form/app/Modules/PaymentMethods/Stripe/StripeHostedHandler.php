@@ -8,6 +8,7 @@ use WPPayForm\App\Models\Submission;
 use WPPayForm\App\Models\Subscription;
 use WPPayForm\App\Models\Transaction;
 use WPPayForm\App\Models\Refund;
+use WPPayForm\App\Services\AccessControl;
 use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\App\Services\ConfirmationHelper;
 use WPPayForm\Framework\Support\Arr;
@@ -1071,12 +1072,25 @@ class StripeHostedHandler extends StripeHandler
         // desired payment intent id
         $pi_id = $transactions[0]->charge_id;
         $response = [];
-        if (current_user_can('manage_options') || current_user_can('delete_dashboard') || current_user_can('cancel_subscription')) {
+        // Paymattic admins (grand access or admin API access) capture any entry's payment.
+        if (AccessControl::isPaymatticAdmin() || current_user_can('delete_dashboard') || current_user_can('cancel_subscription')) {
             $response = ApiRequest::request(['amount_to_capture' => $amountToCapture * 100], 'payment_intents/' . $pi_id . '/capture', 'POST');
-            if ( is_wp_error($response) ) {
-                wp_send_json_error(array('message' => $response->get_error_message()), 423);
+            // ApiRequest returns Stripe API errors (e.g. an expired authorization)
+            // as a decoded body, not a WP_Error.
+            if (is_wp_error($response) || !empty($response->error)) {
+                $message = is_wp_error($response)
+                    ? $response->get_error_message()
+                    : ($response->error->message ?? __('Stripe could not capture this payment.', 'wp-payment-form'));
+                wp_send_json_error(array('message' => $message), 423);
             }
-            $charge = $response->charges->data[0];
+
+            $charge = $response->charges->data[0] ?? null;
+            if (!$charge || empty($charge->captured)) {
+                wp_send_json_error(
+                    array('message' => __('Stripe did not confirm the capture. Please check this payment in your Stripe dashboard.', 'wp-payment-form')),
+                    423
+                );
+            }
 
             $this->handleChargeCaptured($charge);
 
@@ -1088,12 +1102,22 @@ class StripeHostedHandler extends StripeHandler
             );
             
         } else {
-            return new \WP_Error('wrong_status', 'Sorry, You can not capture payment. Only administrators can cancel subscription');
+            // Runs inside do_action(), which drops return values: reply directly.
+            wp_send_json_error(
+                array('message' => __('Sorry, you do not have permission to capture this payment.', 'wp-payment-form')),
+                403
+            );
         }
     }
 
     public function handleChargeCaptured($charge)
     {
+        // Without a payment intent id the lookup below would match any Stripe
+        // transaction whose charge_id is NULL and rewrite it.
+        if (empty($charge->payment_intent)) {
+            return;
+        }
+
         // get authorized transaction which doesn't have a charge_id yet instead it has payment_intent id as charge_id for now
         $transaction = Transaction::where('charge_id', $charge->payment_intent)
         ->where('payment_method', 'stripe')
@@ -1241,7 +1265,17 @@ class StripeHostedHandler extends StripeHandler
     public function processRefundTransaction($elements)
     {
         $transaction = Arr::get($elements, 'transaction', []);
-        $amount = intval(Arr::get($elements, 'amount', 0) * 100);
+        $enteredAmount = (float) Arr::get($elements, 'amount', 0);
+        // Stripe takes zero-decimal currencies in whole units, not x100.
+        if (GeneralSettings::isZeroDecimal((string) Arr::get($transaction, 'currency', ''))) {
+            // A fraction would be truncated for Stripe but recorded in full by the controller.
+            if ($enteredAmount != floor($enteredAmount)) {
+                return new \WP_Error('invalid_refund_amount', __('Refund amount must be a whole number for this currency.', 'wp-payment-form'));
+            }
+            $amount = intval($enteredAmount);
+        } else {
+            $amount = (int) wpPayFormConverToCents($enteredAmount);
+        }
         $reason = Arr::get($elements, 'reason', '');
         $chargeId = Arr::get($transaction, 'charge_id');
         $cancelSubscription = Arr::get($elements, 'cancel_Subscription', false);

@@ -77,7 +77,7 @@ class RefundController extends Controller
             'reason' => Arr::get($payload, 'reason', ''),
             'transaction_type' => Arr::get($payload, 'transaction_type', ''),
             'cancel_Subscription' => (bool) Arr::get($payload, 'cancel_Subscription', false),
-            'amount_in_cents' => (int)($amount * 100)
+            'amount_in_cents' => (int) wpPayFormConverToCents($amount)
         ];
     }
 

@@ -107,8 +107,13 @@ class Submission extends Model
 
         global $wpdb;
         $safeSearch = $wpdb->esc_like($searchString);
+        // An account email may be stored entity-encoded ("jane&amp;team@"; see
+        // Customers::customerEmailValues()), so match either spelling of an address.
+        $plainSearch = strpos($searchString, '&') === false
+            ? ''
+            : $wpdb->esc_like(str_replace('&amp;', '&', $searchString));
 
-        $query->where(function ($query) use ($safeSearch) {
+        $query->where(function ($query) use ($safeSearch, $plainSearch) {
             $fields = [
                 'customer_name',
                 'customer_email',
@@ -120,6 +125,10 @@ class Submission extends Model
 
             foreach ($fields as $field) {
                 $query->orWhere("wpf_submissions.$field", 'LIKE', "%{$safeSearch}%");
+            }
+
+            if ($plainSearch !== '') {
+                $query->orWhereRaw("REPLACE(customer_email, '&amp;', '&') LIKE ?", ["%{$plainSearch}%"]);
             }
         });
 
@@ -432,11 +441,23 @@ class Submission extends Model
         $showStatistic = Arr::get($metaValue, 'show_statistic', '');
         $progress_bar = Arr::get($metaValue, 'progress_bar', '');
 
+        global $wpdb;
+
         $skip = absint($skip);
         $perPage = absint($perPage);
-        $perPage = $perPage == 0 ? null : $perPage;
-        $query = $this
+        $perPage = $perPage ? min($perPage, 100) : 100;
+        $orderColumn = $orderByKey === 'created_at' ? 'wpf_submissions.created_at' : 'wpf_lb_donors.grand_total_cents';
+        $orderDirection = $orderByVal ? 'DESC' : 'ASC';
+        $display = [
+            'avatar' => rest_sanitize_boolean(Arr::get($leaderboard_settings, 'show_avatar', true)),
+            'name' => rest_sanitize_boolean(Arr::get($leaderboard_settings, 'show_name', true)),
+            'total' => rest_sanitize_boolean(Arr::get($leaderboard_settings, 'show_total', true)),
+        ];
+
+        // One row per paid donation submission, with its donation amount in cents.
+        $donations = $this
             ->newQuery()
+            ->select(['id', 'customer_email'])
             ->where('payment_status', 'paid')
             ->where(function ($query) {
                 return $query->whereHas('orderItems', function ($query) {
@@ -465,59 +486,61 @@ class Submission extends Model
             ->when($donation_for == 'specific', function ($query) use ($specific_form) {
                 $query->whereIn('form_id', $specific_form);
             })
-            ->when($searchText, function ($query, $searchText) {
-                $query->where('customer_name', 'like', '%' . $searchText . '%');
-            })
             ->when($form_id, function ($query, $form_id) {
                 $query->where('form_id', $form_id);
-            })
-            ->get()
-            ->map(function ($item) {
-                $item->grand_total = $item->order_items_sum_line_total + $item->subscription_items_sum_payment_total;
-                $item->grand_total = $item->grand_total / 100;
-                return $item;
-            })
-            ->groupBy('customer_email')
-            ->map(function ($item) use ($form_id) {
-                return [
-                    'customer_name' => esc_html($item->first()->customer_name),
-                    "currency" => GeneralSettings::getCurrencySymbol($item->first()->currency),
-                    'customer_email' => md5($item->first()->customer_email),
-                    'grand_total' => $item->sum('grand_total'),
-                    'created_at' => $item->first()->created_at,
-                    'donations_count' => $this->newQuery()
-                ->where('customer_email', $item->first()->customer_email)
-                ->where('form_id', $form_id)
-                ->count(),
-                ];
             });
-        $total = $query->count();
-        $total_donations = $query->sum('donations_count');
-        $donationItems = $query
-            ->skip(null)
-            ->take($perPage)
-            ->sortBy($orderByKey, SORT_REGULAR, $orderByVal);
-        
-        $total_raised_amount = 0;
 
-        foreach($donationItems as $donationItem) {
-            $total_raised_amount += Arr::get($donationItem, 'grand_total', 0);
+        // One row per donor email, aggregated in SQL instead of hydrating every donation.
+        // BINARY keeps emails that differ only by case or trailing spaces apart, whatever the column collation.
+        $groupByDonor = function ($donations) {
+            return $this
+                ->newQuery()
+                ->fromSub($donations, 'wpf_lb_donations')
+                ->selectRaw('MIN(id) AS first_id, COUNT(*) AS donations_count, SUM(COALESCE(order_items_sum_line_total, 0) + COALESCE(subscription_items_sum_payment_total, 0)) AS grand_total_cents')
+                ->groupByRaw('BINARY customer_email');
+        };
+
+        // Campaign totals ignore the search: a name search must not isolate one donor's amount.
+        $totals = $this
+            ->newQuery()
+            ->fromSub($groupByDonor($donations), 'wpf_lb_donors')
+            ->selectRaw('COUNT(*) AS total, SUM(donations_count) AS total_donations, SUM(grand_total_cents) AS raised_cents')
+            ->toBase()
+            ->first();
+
+        $total = $totals ? absint($totals->total) : 0;
+        $total_donations = $totals ? absint($totals->total_donations) : 0;
+        $raised_cents = $totals ? absint($totals->raised_cents) : 0;
+
+        if ($searchText) {
+            $donations = (clone $donations)->where('customer_name', 'like', '%' . $wpdb->esc_like($searchText) . '%');
+        }
+        $donors = $groupByDonor($donations);
+
+        if ($searchText) {
+            $total = $this->newQuery()->fromSub($donors, 'wpf_lb_donors')->count();
         }
 
-        $initial_raised_amount = Arr::get($leaderboard_settings, 'initial_raised_amount', 0);
-        $total_raised_amount = intval($total_raised_amount) + intval($initial_raised_amount);
+        $donationItems = $this->getLeaderboardDonors($donors, $orderColumn, $orderDirection, $skip, $perPage, $display);
+        $pageIsTopDonors = $orderColumn === 'wpf_lb_donors.grand_total_cents' && $orderDirection === 'DESC' && !$skip && $perPage >= 3;
+        $topThreeDonors = $pageIsTopDonors
+            ? $donationItems->take(3)
+            : $this->getLeaderboardDonors($donors, 'wpf_lb_donors.grand_total_cents', 'DESC', 0, 3, $display);
+
+        $initial_raised_cents = (int) wpPayFormConverToCents(Arr::get($leaderboard_settings, 'initial_raised_amount', 0));
+        // In major units with the cents kept: 4054 cents is 40.54, not 40.
+        $total_raised_amount = ($raised_cents + $initial_raised_cents) / 100;
 
         if ($donationGoal > 0) {  
             $percent = round(($total_raised_amount / $donationGoal) * 100, 2);  
         } else {  
             $percent = 0;
-        }  
-        $topThreeDonors = $query->sortByDesc('grand_total')->take(3);
+        }
 
         return array(
             'topThreeDonars' => $topThreeDonors->toArray(),
             'donars' => $donationItems->toArray(),
-            'has_more_data' => $total > $perPage ? true : false,
+            'has_more_data' => $perPage < 100 && $total > $perPage,
             'total' => $total,
             'total_raised_amount' => $total_raised_amount,
             'donation_goal' => $donationGoal,
@@ -526,6 +549,39 @@ class Submission extends Model
             'show_statistic' => $showStatistic,
             'progress_bar' => $progress_bar
         );
+    }
+
+    private function getLeaderboardDonors($donors, $orderColumn, $orderDirection, $skip, $limit, $display)
+    {
+        return $this
+            ->newQuery()
+            ->select([
+                'wpf_submissions.customer_name',
+                'wpf_submissions.currency',
+                'wpf_submissions.created_at',
+                'wpf_submissions.customer_email',
+                'wpf_lb_donors.donations_count',
+                'wpf_lb_donors.grand_total_cents'
+            ])
+            ->joinSub($donors, 'wpf_lb_donors', 'wpf_lb_donors.first_id', '=', 'wpf_submissions.id')
+            ->orderBy($orderColumn, $orderDirection)
+            ->orderBy('wpf_submissions.id', 'ASC')
+            ->offset($skip)
+            ->limit($limit)
+            ->get()
+            ->map(function ($donor) use ($display) {
+                return [
+                    // Fields the saved settings hide are blanked here, not just hidden in the page.
+                    'customer_name' => $display['name'] ? esc_html($donor->customer_name) : '',
+                    'currency' => GeneralSettings::getCurrencySymbol($donor->currency),
+                    // Gravatar key only.
+                    'customer_email' => $display['avatar'] ? md5(strtolower(trim($donor->customer_email))) : '',
+                    'grand_total' => $display['total'] ? absint($donor->grand_total_cents) / 100 : '',
+                    'created_at' => $donor->created_at,
+                    'donations_count' => absint($donor->donations_count),
+                ];
+            })
+            ->values();
     }
 
     public function orderItems()

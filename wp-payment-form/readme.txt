@@ -4,8 +4,8 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: fundraising, payment, donation, stripe payment, payment plugin
 Requires at least: 5.3
-Tested up to: 7.1.5
-Stable tag: 4.6.29
+Tested up to: 7.2
+Stable tag: 4.6.30
 Requires PHP: 7.4
 
 Create payment form, donate button to accept payments and donations. Manage subscription payment, recurring donation with customer/donor management.
@@ -559,6 +559,13 @@ You are most welcome. You can do the following:
 17. Paymattic - Fast, Secure, and Simple WordPress Payment & Donation Plugin.
 
 == CHANGELOG ==
+= 4.6.30 – 17 December, 2026 =
+- Adds Minimum custom amount setting for donation items.
+- Improves Leaderboard loads faster and shows the right top donors and dates.
+- Improves Dynamic payment item calculation with server-side price checks
+- Improves Pro translations now use the Pro text domain.
+- Fixes Security hardening from our regular security audit.
+
 = 4.6.29 – 04 December, 2026 =
 - Adds Stripe connect for test and live mode, no API keys to copy.
 - Adds Support for delayed Stripe Checkout payments (SEPA Direct Debit and other bank debits).

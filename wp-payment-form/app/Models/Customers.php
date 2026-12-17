@@ -20,6 +20,22 @@ use WPPayForm\App\Services\GeneralSettings;
 
 class Customers extends Model
 {
+    /**
+     * Every value the customer_email column may hold for one address.
+     *
+     * WordPress saves an account email through wp_filter_kses(), so
+     * "jane&team@example.com" is stored as "jane&amp;team@example.com".
+     * Submissions that fell back to that account email before 4.6.30 hold
+     * the encoded form; form fields and later fallbacks hold the plain one.
+     *
+     * @param string $email The plain address.
+     * @return array
+     */
+    public static function customerEmailValues($email)
+    {
+        return array_values(array_unique([$email, wp_kses_normalize_entities($email)]));
+    }
+
     public function index($request)
     {
         $queries = $request->get('queries');
@@ -40,21 +56,26 @@ class Customers extends Model
 
         $DB = App::make('db');
 
+        // One row per address: fold the entity-encoded spelling an account
+        // email may be stored under into the plain one (see customerEmailValues()).
+        $plainEmail = "REPLACE(customer_email, '&amp;', '&')";
+
         $query = Submission::select(
-            'customer_email',
+            $DB->raw("{$plainEmail} as customer_email"),
             'customer_name',
             'created_at',
             $DB->raw("DATE_FORMAT(created_at, '%d-%M-%Y') as created"),
             $DB->raw("COUNT(*) as submissions"),
             $DB->raw("DATEDIFF(CURDATE(), created_at) as date")
         )
-            ->groupBy(['customer_email'])
+            ->groupByRaw($plainEmail)
             ->orderBy($sortBy, $sortType);
-      
-        $query->when($search, function ($query) use ($search) {
+
+        $query->when($search, function ($query) use ($search, $plainEmail) {
             global $wpdb;
             $safeSearch = $wpdb->esc_like($search);
-            return $query->where('customer_email', 'like', "%{$safeSearch}%")
+            $plainSearch = $wpdb->esc_like(str_replace('&amp;', '&', $search));
+            return $query->whereRaw("{$plainEmail} LIKE ?", ["%{$plainSearch}%"])
                 ->orWhere('customer_name', 'like', "%{$safeSearch}%");
         });
         
@@ -79,7 +100,14 @@ class Customers extends Model
                 $pageEmails[] = $c->customer_email;
             }
         }
-        $migratedEmails = $this->getGiveWPMigratedEmails($pageEmails);
+        $storedEmails = [];
+        foreach ($pageEmails as $pageEmail) {
+            $storedEmails = array_merge($storedEmails, self::customerEmailValues($pageEmail));
+        }
+        $migratedEmails = [];
+        foreach (array_keys($this->getGiveWPMigratedEmails(array_values(array_unique($storedEmails)))) as $storedEmail) {
+            $migratedEmails[str_replace('&amp;', '&', $storedEmail)] = true;
+        }
 
         $wordpressDate = current_time('Y-m-d H:i:s');
         foreach ($customers as $customer) {
@@ -145,7 +173,7 @@ class Customers extends Model
     public function customer($customerEmail, $apiCall = 'no')
     {
         $customerEmail = sanitize_email($customerEmail);
-        $customer = Submission::where('customer_email', $customerEmail)
+        $customer = Submission::whereIn('customer_email', self::customerEmailValues($customerEmail))
             ->orderBy('id', 'desc')
             ->get();
 
@@ -634,7 +662,7 @@ class Customers extends Model
         )
             ->whereIn('payment_status', ['paid'])
             ->where('payment_total', '>', 0)
-            ->where('customer_email', $email)
+            ->whereIn('customer_email', self::customerEmailValues($email))
             ->groupBy(['currency'])
             ->get();
 
@@ -650,7 +678,13 @@ class Customers extends Model
             'manage_user' => false,
         );
 
-        $user = get_user_by('email', $email);
+        $user = false;
+        foreach (self::customerEmailValues($email) as $storedEmail) {
+            $user = get_user_by('email', $storedEmail);
+            if ($user) {
+                break;
+            }
+        }
 
         if ($user) {
             $permissions['roles'] = $user->roles;
@@ -683,7 +717,7 @@ class Customers extends Model
             $DB->raw("DATE_FORMAT(created_at, '%d-%M-%Y') as created"),
             $DB->raw("COUNT(*) as submission")
         )
-            ->where('wpf_submissions.customer_email', $email)
+            ->whereIn('wpf_submissions.customer_email', self::customerEmailValues($email))
             ->groupBy(['wpf_submissions.form_id'])
             ->orderBy('wpf_submissions.id', 'desc')
             ->join('posts', 'posts.ID', '=', 'wpf_submissions.form_id')

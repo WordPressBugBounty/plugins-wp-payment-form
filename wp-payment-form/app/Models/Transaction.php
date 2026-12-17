@@ -21,11 +21,13 @@ class Transaction extends Model
         $meta = Meta::where('option_id', $this->id)
             ->where('meta_key', 'refund_available')
             ->first();
-        // if status is paid only then return payment_total
-        if ($this->status !== 'paid') {
-            return 0;
+        if ($meta && in_array($this->status, ['paid', 'partially-refunded'], true)) {
+            return $meta->meta_value;
         }
-        return $meta ? $meta->meta_value : $this->payment_total;
+        // Without a stored remainder, only a paid transaction is refundable in full.
+        // A partially refunded one (partial capture, Stripe-dashboard or gateway IPN
+        // refund) has an unknown remainder, so offer nothing rather than the total.
+        return $this->status === 'paid' ? $this->payment_total : 0;
     }
 
     public function createTransaction($item)

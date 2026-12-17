@@ -46,14 +46,7 @@ class AdminMenuHandler
             25
         );
 
-        if (AccessControl::isPaymatticUser()) {
-            $submenu['wppayform.php']['paymattic_dashboard'] = array(
-                __('Dashboard', 'wp-payment-form'),
-                $menuPermission,
-                'admin.php?page=wppayform.php#/paymattic-dashboard',
-            );
-        }
-        if (!AccessControl::isPaymatticUser()) {
+        if (!AccessControl::isDashboardOnlyUser()) {
             if (defined('WPPAYFORMHASPRO')) {
                 $license = GeneralSettings::getProLicenseStatus();
 
@@ -455,7 +448,7 @@ class AdminMenuHandler
                     'downloadable_font_files' => $downloadable_font_files,
                     'fluent_pdf_fonts_ready' => AddOnModule::hasUsableFonts() ? 'yes' : 'no',
                     'fluent_pdf_dashboard_url' => AddOnModule::getFluentPdfDashboardUrl(),
-                    'is_paymattic_user' => AccessControl::isPaymatticUser(),
+                    'is_paymattic_user' => AccessControl::isDashboardOnlyUser(),
                     'user_email' => wp_get_current_user()->get('user_email'),
                     'user_capabilities' => $capabilities,
                     'payment_addons' => $paymentAddons,
@@ -550,7 +543,7 @@ class AdminMenuHandler
             'admin.global.global_menu',
             array(
                 'brand_logo' => WPPAYFORM_URL . 'assets/images/icon.svg',
-                'is_paymattic_user' => AccessControl::isPaymatticUser(),
+                'is_paymattic_user' => AccessControl::isDashboardOnlyUser(),
             )
         );
     }

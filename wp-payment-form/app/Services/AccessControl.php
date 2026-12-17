@@ -71,6 +71,35 @@ class AccessControl
         return false;
     }
 
+    /**
+     * A Paymattic dashboard user who does not also have Paymattic admin access.
+     *
+     * Use this for admin-app routing and menu decisions only. A user with admin
+     * access (custom role permission) manages the plugin and must see the full
+     * admin app: flagging them as a dashboard user hides the admin top menu.
+     * Endpoint authorization (FrontendUserPolicy) keeps using
+     * isPaymatticUser(), so roles configured for the dashboard keep that access.
+     */
+    public static function isDashboardOnlyUser()
+    {
+        return self::isPaymatticUser() && !self::giveCustomAccess()['has_access'];
+    }
+
+    /**
+     * Whether the current user manages Paymattic and may act on any customer's
+     * entries, customers and subscriptions.
+     *
+     * True for grand access, and for any user the admin API accepts: the same
+     * filtered hasEndPointPermission() check AdminPolicy runs. A custom role
+     * permission therefore counts only while the "wppayform/has_endpoint_access"
+     * filter allows it, so dashboard routes cannot reach other customers' data
+     * for a user the admin API refuses. Everyone else gets ownership checks.
+     */
+    public static function isPaymatticAdmin()
+    {
+        return self::hasGrandAccess() || (bool) self::hasEndPointPermission();
+    }
+
     public static function checkUserPermission($permission = '')
     {
         if (current_user_can($permission)) {

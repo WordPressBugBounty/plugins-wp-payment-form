@@ -72,7 +72,7 @@ class CancelSubscription
         $stripe = new Stripe();
         ApiRequest::set_secret_key($stripe->getSecretKey($formId));
         $response = [];
-        if (AccessControl::hasGrandAccess() || $isOwner) {
+        if (AccessControl::isPaymatticAdmin() || $isOwner) {
             $response = ApiRequest::request([], 'subscriptions/' . $subscriptionId, 'DELETE');
         } else {
             return new \WP_Error('forbidden', __('Sorry, You do not have permission to cancel this subscription.', 'wp-payment-form'));

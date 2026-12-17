@@ -389,7 +389,7 @@ class Reports extends Model
         );
 
         if ($email) {
-            $revenueQuery->where('customer_email', $email);
+            $revenueQuery->whereIn('customer_email', Customers::customerEmailValues($email));
         }
 
         $revenue = $revenueQuery->whereIn('payment_status', ['paid'])

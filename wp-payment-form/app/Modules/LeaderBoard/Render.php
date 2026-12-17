@@ -6,6 +6,7 @@ use WPPayForm\App\App;
 use WPPayForm\Framework\Support\Arr;
 use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\App\Models\Submission;
+use WPPayForm\App\Models\Form;
 use WPPayForm\App\Http\Controllers\FormController;
 use WPPayForm\App\Models\DemoForms;
 
@@ -46,7 +47,7 @@ class Render
             'orderby' => 'grand_total'
         )
         );
-        if ($leaderboard_settings == false || $leaderboard_settings == null || Arr::get($leaderboard_settings, 'enable_donation_for') == 'disable') {
+        if ($leaderboard_settings == false || $leaderboard_settings == null || strtolower((string) Arr::get($leaderboard_settings, 'enable_donation_for')) === 'disable') {
             return;
         }
         wp_enqueue_style('wppayform_leaderboard', WPPAYFORM_URL . 'assets/css/leaderboard.css', array(), WPPAYFORM_VERSION);
@@ -113,9 +114,31 @@ class Render
         $sortType = sanitize_text_field(wp_unslash($_REQUEST['sortType'] ?? ''));
         $per_page = sanitize_text_field(wp_unslash($_REQUEST['perPage'] ?? ''));
 
+        if (!$this->isLeaderboardAvailable($form_id)) {
+            wp_send_json_error(['message' => __('Leaderboard is not available.', 'wp-payment-form')], 403);
+        }
+
         $donationItems = $this->getDonarList($form_id, $searchText, $sortKey, $sortType, $per_page);
 
         wp_send_json_success($donationItems, 200);
+    }
+
+    // Same rule as render(): served unless the board is disabled, and only for real payment forms.
+    private function isLeaderboardAvailable($form_id)
+    {
+        $option_key = 'wppayform_donation_leaderboard_settings';
+        if ($form_id) {
+            $isForm = Form::where('ID', $form_id)->where('post_type', 'wp_payform')->exists();
+            if (!$isForm) {
+                return false;
+            }
+            $option_key = 'wppayform_donation_leaderboard_settings_' . $form_id;
+        }
+
+        $settings = get_option($option_key, ['enable_donation_for' => 'all']);
+
+        // Admin UI saves 'Disable'; compare case-insensitively.
+        return $settings && strtolower((string) Arr::get($settings, 'enable_donation_for')) !== 'disable';
     }
 
     private function getDonarList($form_id, $searchText = null, $sortKey = null, $sortType = '', $per_page = 20)

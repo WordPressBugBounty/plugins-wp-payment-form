@@ -66,6 +66,8 @@ class TransStrings
             'Name' => __('Name', 'wp-payment-form'),
             'Customer From' => __('Customer From', 'wp-payment-form'),
             'Created At' => __('Created At', 'wp-payment-form'),
+            'Error' => __('Error', 'wp-payment-form'),
+            'Invalid customer email.' => __('Invalid customer email.', 'wp-payment-form'),
 
 
             // ========================== Entries ===========================
@@ -517,6 +519,11 @@ class TransStrings
             'Year' => __('Year', 'wp-payment-form'),
             'Dropdown order:' => __('Dropdown order:', 'wp-payment-form'),
             'Interval' => __('Interval', 'wp-payment-form'),
+            'Minimum custom amount' => __('Minimum custom amount', 'wp-payment-form'),
+            'Custom amounts below this are rejected. Preset amounts are not affected. Leave empty for no minimum.' => __('Custom amounts below this are rejected. Preset amounts are not affected. Leave empty for no minimum.', 'wp-payment-form'),
+
+            // ======================== Numeric calculation =============
+            'Tax and coupon fields are no longer supported in calculations. They count as 0, so the total can be wrong or 0. Please remove them from the expression:' => __('Tax and coupon fields are no longer supported in calculations. They count as 0, so the total can be wrong or 0. Please remove them from the expression:', 'wp-payment-form'),
         ];
     }
 }

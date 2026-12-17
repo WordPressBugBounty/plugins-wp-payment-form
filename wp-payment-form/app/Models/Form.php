@@ -1076,6 +1076,7 @@ class Form extends Model
             'wpf_submissions.form_id',
             'wpf_submissions.customer_name',
             'wpf_submissions.payment_total',
+            'wpf_submissions.currency',
             'wpf_submissions.payment_status',
             'wpf_submissions.payment_method',
             'wpf_submissions.updated_at',
@@ -1105,6 +1106,12 @@ class Form extends Model
                 $allCurrencySettings[$stat->form_id] = $currencySettings;
             } else {
                 $currencySettings = $allCurrencySettings[$stat->form_id];
+            }
+            // Show the currency the payment was made in, not the form's current one.
+            if ($stat->currency && $stat->currency !== $currencySettings['currency']) {
+                $currencySettings['currency'] = $stat->currency;
+                $currencySettings['currency_sign'] = html_entity_decode(GeneralSettings::getCurrencySymbol($stat->currency), ENT_QUOTES, 'UTF-8');
+                $currencySettings['is_zero_decimal'] = GeneralSettings::isZeroDecimal($stat->currency);
             }
             if ($stat->recurring_amount) {
                 $subsTotal = ($stat->recurring_amount * $stat->quantity);

@@ -3,6 +3,7 @@
 namespace WPPayForm\App\Hooks\Handlers;
 
 use WPPayForm\App\Models\Form;
+use WPPayForm\App\Models\Meta;
 use WPPayForm\App\Models\OrderItem;
 use WPPayForm\App\Models\Submission;
 use WPPayForm\App\Models\SubmissionActivity;
@@ -12,6 +13,7 @@ use WPPayForm\App\Modules\PaymentMethods\Stripe\Stripe;
 use WPPayForm\App\Services\Browser;
 use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\App\Services\PlaceholderParser;
+use WPPayForm\App\Services\SwitcherCurrency;
 use WPPayForm\App\Services\ConfirmationHelper;
 use WPPayForm\App\Services\Turnstile\Turnstile;
 use WPPayForm\Framework\Support\Arr;
@@ -34,6 +36,7 @@ class SubmissionHandler
     private $appliedCoupons = array();
     private $formID = null;
     private $validCoupons = null;
+    private $chargeCurrency = '';
 
     public function handleSubmission()
     {
@@ -79,6 +82,28 @@ class SubmissionHandler
         $paymentMethod = apply_filters('wppayform/choose_payment_method_for_submission', '', $formattedElements['payment_method_element'], $formId, $form_data);
 
         $this->selectedPaymentMethod = $paymentMethod;
+
+        $currencySetting = Form::getCurrencySettings($formId);
+        $currency = sanitize_text_field($currencySetting['currency']);
+
+        // Fixed prices are never converted by rate, so the switcher only applies
+        // to donation amounts (converted on the client).
+        $postedCurrency = strtoupper(sanitize_text_field(Arr::get($form_data, 'currency_switcher', '')));
+        if (isset($form_data['donation_item']) && $postedCurrency !== '') {
+            if (in_array($postedCurrency, SwitcherCurrency::getAvailableCodes($formattedElements), true)) {
+                $currency = apply_filters('wppayform/currency_switch', $postedCurrency);
+            } elseif (SwitcherCurrency::wasRendered($formId, Arr::get($form_data, SwitcherCurrency::RENDER_FIELD, ''), $postedCurrency)) {
+                // The customer saw this choice, but the admin has since removed
+                // or disabled it. Don't charge the converted amount in another currency.
+                wp_send_json_error(array(
+                    'message' => __('The selected currency is no longer available. Please reload the page and try again.', 'wp-payment-form'),
+                ), 423);
+                exit;
+            }
+            // Otherwise the form never offered it: keep the form currency.
+        }
+        // The donation minimum is checked against the currency actually charged.
+        $this->chargeCurrency = $currency;
 
         // Extract Payment Items Here
         $paymentItems = array();
@@ -217,7 +242,9 @@ class SubmissionHandler
                     $this->customerName = $currentUser->display_name;
                 }
                 if (!$this->customerEmail) {
-                    $this->customerEmail = $currentUser->user_email;
+                    // WordPress stores "jane&team@" as "jane&amp;team@"; keep
+                    // the plain address, as an email field would submit it.
+                    $this->customerEmail = wp_specialchars_decode($currentUser->user_email, ENT_QUOTES);
                 }
             }
         }
@@ -266,13 +293,6 @@ class SubmissionHandler
                     exit;
                 }
             }
-        }
-
-        $currencySetting = Form::getCurrencySettings($formId);
-        $currency = sanitize_text_field($currencySetting['currency']);
-
-        if (isset($form_data['currency_switcher']) && $form_data['currency_switcher'] != '' && isset($form_data['donation_item'])) {
-            $currency =  apply_filters('wppayform/currency_switch', $form_data['currency_switcher']);
         }
 
         $inputItems = apply_filters('wppayform/submission_data_formatted', $inputItems, $form_data, $formId);
@@ -501,6 +521,7 @@ class SubmissionHandler
                 ), 423);
             }
         }
+        $this->enforceDonationMinimum($pricings, $amountTotal, Arr::get($form_data, $paymentId));
 
         $subscription = array(
             'element_id'       => $paymentId,
@@ -523,6 +544,84 @@ class SubmissionHandler
         }
         $allSubscriptions = [$subscription];
         return $allSubscriptions;
+    }
+
+    /**
+     * Rejects a custom donation below the field's "Minimum custom amount".
+     * A selected preset passes at its own price, so a preset below the minimum
+     * still works. $choice is the posted radio value: a preset index or 'custom'.
+     * When the donor switched currency, the minimum and presets are converted
+     * with the cached rate the browser used.
+     */
+    private function enforceDonationMinimum($pricingDetails, $amount, $choice)
+    {
+        if (Arr::get($pricingDetails, 'allow_custom_amount') !== 'yes') {
+            return;
+        }
+
+        $minCents = wpPayFormConverToCents(floatval(Arr::get($pricingDetails, 'min_custom_amount', 0)));
+        if ($minCents <= 0) {
+            return;
+        }
+
+        $rate = $this->getChargeCurrencyRate();
+        if ($rate === null) {
+            // Switched currency without a cached rate: the minimum can't be converted.
+            wp_send_json_error(array(
+                'message' => __('The selected currency is no longer available. Please reload the page and try again.', 'wp-payment-form'),
+            ), 423);
+        }
+        $isConverted = $rate !== 1.0;
+        $amountCents = wpPayFormConverToCents(floatval($amount));
+
+        $presets = (array) Arr::get($pricingDetails, 'multiple_pricing', []);
+        $choice = (string) $choice;
+        if ($choice !== 'custom' && isset($presets[$choice])) {
+            $presetCents = wpPayFormConverToCents(floatval(Arr::get($presets[$choice], 'value')));
+            if (abs($amountCents - round($presetCents * $rate)) <= ($isConverted ? 1 : 0)) {
+                return;
+            }
+        }
+
+        // The browser floors converted amounts and the cached rate may refresh
+        // between page load and submit, so converted amounts get some slack.
+        $requiredCents = $isConverted ? $minCents * $rate * 0.95 : $minCents;
+        if ($amountCents >= $requiredCents) {
+            return;
+        }
+
+        // Show the minimum in the currency the donor is paying in.
+        $currencySettings = Form::getCurrencyAndLocale($this->formID);
+        $displayCents = $isConverted ? ceil($minCents * $rate) : $minCents;
+        $chargeCurrency = strtoupper((string) $this->chargeCurrency);
+        if ($chargeCurrency !== '' && $chargeCurrency !== strtoupper((string) Arr::get($currencySettings, 'currency', ''))) {
+            $currencySettings['currency_sign'] = html_entity_decode(GeneralSettings::getCurrencySymbol($chargeCurrency), ENT_QUOTES, 'UTF-8');
+        }
+
+        wp_send_json_error(array(
+            /* translators: %s: minimum donation amount, formatted with the currency sign */
+            'message' => sprintf(__('Donation amount must be at least %s', 'wp-payment-form'), wpPayFormFormattedMoney($displayCents, $currencySettings)),
+        ), 423);
+    }
+
+    /**
+     * Rate from the form currency to the charged currency, read from the cache
+     * the form page was rendered with. Never calls the rate API here.
+     * Returns 1.0 when the currency was not switched, null when no rate is cached.
+     */
+    private function getChargeCurrencyRate()
+    {
+        $formCurrency = strtoupper((string) Arr::get(Form::getCurrencySettings($this->formID), 'currency', ''));
+        $chargeCurrency = strtoupper((string) $this->chargeCurrency);
+        if ($chargeCurrency === '' || $chargeCurrency === $formCurrency) {
+            return 1.0;
+        }
+
+        $cached = (new Meta())->getCurrencyMeta('currency_convertion_from_' . $formCurrency);
+        $rates = $cached ? wppayform_safeUnserialize($cached->meta_value) : [];
+        $rate = floatval(Arr::get((array) $rates, $chargeCurrency . '.value', 0));
+
+        return $rate > 0 ? $rate : null;
     }
 
     private function validate($form_data, $formattedElements, $form)
@@ -931,6 +1030,7 @@ class SubmissionHandler
                     ), 423);
                 }
             }
+            $this->enforceDonationMinimum($pricingDetails, $rawValue, Arr::get($formData, $paymentId));
 
             $payItem['item_price'] = wpPayFormConverToCents($rawValue);
             $payItem['line_total'] = $payItem['item_price'] * $quantity;

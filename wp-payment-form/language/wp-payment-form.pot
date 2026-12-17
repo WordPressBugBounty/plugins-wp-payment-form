@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Paymattic - Payments made simple\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 07:05+0000\n"
+"POT-Creation-Date: 2026-12-17 08:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: \n"
@@ -16,8 +16,8 @@ msgstr ""
 "X-Loco-Version: 2.6.6; wp-6.5.3\n"
 "X-Domain: wp-payment-form"
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1157
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:346
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1181
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:348
 msgid " Captured, and released the remaining "
 msgstr ""
 
@@ -25,11 +25,11 @@ msgstr ""
 msgid " does not match"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:667
+#: app/Hooks/Handlers/SubmissionHandler.php:766
 msgid " is required"
 msgstr ""
 
-#: app/Services/TransStrings.php:343
+#: app/Services/TransStrings.php:345
 msgid " Paymattic will display the donation leaderboard unless it is disabled."
 msgstr ""
 
@@ -39,12 +39,12 @@ msgid ""
 "slack webhook URL</a> where Paymattic will send JSON payload."
 msgstr ""
 
-#: app/Modules/Builder/Render.php:547
+#: app/Modules/Builder/Render.php:552
 msgid " to "
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1157
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:346
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1181
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:348
 msgid " to the customer"
 msgstr ""
 
@@ -82,11 +82,11 @@ msgstr ""
 msgid "23:59:59"
 msgstr ""
 
-#: app/Services/TransStrings.php:384
+#: app/Services/TransStrings.php:386
 msgid "300 Request is free per month."
 msgstr ""
 
-#: app/Services/TransStrings.php:435
+#: app/Services/TransStrings.php:437
 msgid "a key you can register for one at the provided link."
 msgstr ""
 
@@ -95,7 +95,7 @@ msgid "A migration batch is already running. Please wait for it to finish."
 msgstr ""
 
 #. %s: payment item label
-#: app/Hooks/Handlers/SubmissionHandler.php:700
+#: app/Hooks/Handlers/SubmissionHandler.php:799
 #, php-format
 msgid "A valid positive quantity is required for \"%s\"."
 msgstr ""
@@ -108,7 +108,7 @@ msgstr ""
 msgid "Accepted"
 msgstr ""
 
-#: app/Services/TransStrings.php:145
+#: app/Services/TransStrings.php:147
 msgid "Account connection"
 msgstr ""
 
@@ -120,28 +120,28 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
-#: app/Services/TransStrings.php:79
+#: app/Services/TransStrings.php:81
 #: app/Views/elements/user_submissions_table.php:12
 msgid "Actions"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:64
+#: app/Hooks/Handlers/AdminMenuHandler.php:57
 msgid "Activate License"
 msgstr ""
 
-#: app/Services/TransStrings.php:280
+#: app/Services/TransStrings.php:282
 msgid "Activate Paymattic Pro"
 msgstr ""
 
-#: app/Services/TransStrings.php:278
+#: app/Services/TransStrings.php:280
 msgid "Activate WPPay Form Pro"
 msgstr ""
 
-#: app/Services/TransStrings.php:419 app/Views/user/dashboard.php:379
+#: app/Services/TransStrings.php:421 app/Views/user/dashboard.php:379
 msgid "Active"
 msgstr ""
 
-#: app/Services/TransStrings.php:159
+#: app/Services/TransStrings.php:161
 msgid "Active Stripe subscriptions found"
 msgstr ""
 
@@ -149,7 +149,7 @@ msgstr ""
 msgid "Add contact on Payment success only"
 msgstr ""
 
-#: app/Services/TransStrings.php:390
+#: app/Services/TransStrings.php:392
 msgid "Add New Coupon"
 msgstr ""
 
@@ -157,27 +157,27 @@ msgstr ""
 msgid "Add New Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:125
+#: app/Services/TransStrings.php:127
 msgid "Add New Integration"
 msgstr ""
 
-#: app/Services/TransStrings.php:114
+#: app/Services/TransStrings.php:116
 msgid "Add New Notification"
 msgstr ""
 
-#: app/Services/TransStrings.php:218
+#: app/Services/TransStrings.php:220
 msgid "Add the following shortcode to the page to show payment receipt"
 msgstr ""
 
-#: app/Services/TransStrings.php:334
+#: app/Services/TransStrings.php:336
 msgid "Add the following shortcode to the page to show payment receipt:"
 msgstr ""
 
-#: app/Services/TransStrings.php:415
+#: app/Services/TransStrings.php:417
 msgid "Additional Informations"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:552
+#: app/Modules/FormComponents/DonationComponent.php:563
 msgid "Address line 2 (optional)"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgstr ""
 msgid "Admin Email"
 msgstr ""
 
-#: app/Services/TransStrings.php:143
+#: app/Services/TransStrings.php:145
 msgid "Administrator"
 msgstr ""
 
@@ -201,25 +201,25 @@ msgstr ""
 msgid "Afghanistan"
 msgstr ""
 
-#: app/Services/TransStrings.php:101
+#: app/Services/TransStrings.php:103
 msgid "After Form Submission"
 msgstr ""
 
-#: app/Services/TransStrings.php:323
+#: app/Services/TransStrings.php:325
 msgid "After Form Submission Behavior"
 msgstr ""
 
-#: app/Services/TransStrings.php:424
+#: app/Services/TransStrings.php:426
 msgid "After setting all bellow fields you have"
 msgstr ""
 
-#: app/Services/TransStrings.php:425
+#: app/Services/TransStrings.php:427
 msgid ""
 "After setting all bellow fields you have to setup individual form settings "
 "as well"
 msgstr ""
 
-#: app/Services/TransStrings.php:319
+#: app/Services/TransStrings.php:321
 msgid "After submit, where the page will redirect to."
 msgstr ""
 
@@ -244,11 +244,11 @@ msgstr ""
 msgid "All Category"
 msgstr ""
 
-#: app/Services/TransStrings.php:124
+#: app/Services/TransStrings.php:126
 msgid "All Form Integrations"
 msgstr ""
 
-#: app/Services/TransStrings.php:24 app/Hooks/Handlers/AdminMenuHandler.php:74
+#: app/Services/TransStrings.php:24 app/Hooks/Handlers/AdminMenuHandler.php:67
 #: app/Views/admin/global/global_menu.php:20
 msgid "All Forms"
 msgstr ""
@@ -261,19 +261,19 @@ msgstr ""
 msgid "All Input Field With Empty Fields"
 msgstr ""
 
-#: app/Services/TransStrings.php:309
+#: app/Services/TransStrings.php:311
 msgid ""
 "All the data associate with this entry will be deleted, including payment "
 "information and otherassociate information"
 msgstr ""
 
-#: app/Services/TransStrings.php:370
+#: app/Services/TransStrings.php:372
 msgid ""
 "All the data assoscilate with this form will be deleted, including payment "
 "information and other associate information"
 msgstr ""
 
-#: app/Services/TransStrings.php:119
+#: app/Services/TransStrings.php:121
 msgid "All the seetings of this"
 msgstr ""
 
@@ -289,7 +289,7 @@ msgid ""
 "Allow FluentCRM integration conditionally based on your submission values"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:552
+#: app/Modules/Builder/Render.php:557
 msgid "AM"
 msgstr ""
 
@@ -297,7 +297,7 @@ msgstr ""
 msgid "American Samoa"
 msgstr ""
 
-#: app/Services/TransStrings.php:393
+#: app/Services/TransStrings.php:395
 #: app/Modules/Builder/SubscriptionEntries.php:67
 #: app/Views/user/dashboard.php:216 app/Views/user/SubmissionTable.php:11
 #: app/Views/leaderBoard/template_2.php:162
@@ -329,27 +329,27 @@ msgstr ""
 msgid "Antigua and Barbuda"
 msgstr ""
 
-#: app/Services/TransStrings.php:301
+#: app/Services/TransStrings.php:303
 msgid "Any questions or problems with your license"
 msgstr ""
 
-#: app/Services/TransStrings.php:149
+#: app/Services/TransStrings.php:151
 msgid "API keys"
 msgstr ""
 
-#: app/Services/TransStrings.php:416
+#: app/Services/TransStrings.php:418
 msgid "Applicable Forms"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:488
+#: app/Modules/Builder/Render.php:493
 msgid "Apr"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:502
+#: app/Modules/Builder/Render.php:507
 msgid "April"
 msgstr ""
 
-#: app/Services/TransStrings.php:121
+#: app/Services/TransStrings.php:123
 msgid "Are you sure to delete this?"
 msgstr ""
 
@@ -357,7 +357,7 @@ msgstr ""
 msgid "Are you sure you want to cancel this subscription?"
 msgstr ""
 
-#: app/Services/TransStrings.php:369
+#: app/Services/TransStrings.php:371
 msgid "Are You Sure, You want to delete this form?"
 msgstr ""
 
@@ -373,15 +373,15 @@ msgstr ""
 msgid "Aruba"
 msgstr ""
 
-#: app/Services/TransStrings.php:183
+#: app/Services/TransStrings.php:185
 msgid "As Per Global Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:176
+#: app/Services/TransStrings.php:178
 msgid "As per global settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:209
+#: app/Services/TransStrings.php:211
 msgid "as your css selector prefix to target this specific form"
 msgstr ""
 
@@ -397,20 +397,20 @@ msgid ""
 "selecting the appropriate form field from the list."
 msgstr ""
 
-#: app/Services/TransStrings.php:189
+#: app/Services/TransStrings.php:191
 msgid "Asterisk Position"
 msgstr ""
 
 #. %d: retry attempt count
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:640
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:641
 msgid "Attempt: %d."
 msgstr ""
 
-#: app/Modules/Builder/Render.php:492
+#: app/Modules/Builder/Render.php:497
 msgid "Aug"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:506
+#: app/Modules/Builder/Render.php:511
 msgid "August"
 msgstr ""
 
@@ -426,11 +426,11 @@ msgstr ""
 msgid "Author"
 msgstr ""
 
-#: app/Services/TransStrings.php:389
+#: app/Services/TransStrings.php:391
 msgid "Available Coupons"
 msgstr ""
 
-#: app/Services/TransStrings.php:483
+#: app/Services/TransStrings.php:485
 msgid "Available courses"
 msgstr ""
 
@@ -507,7 +507,7 @@ msgid "Bonaire, Saint Eustatius and Saba"
 msgstr ""
 
 #: app/Modules/FormComponents/DonationComponent.php:114
-#: app/Modules/FormComponents/DonationComponent.php:525
+#: app/Modules/FormComponents/DonationComponent.php:536
 #: app/Modules/GiveWPMigration/Writers/PaymatticFormWriter.php:155
 #: app/Modules/GiveWPMigration/Writers/PaymatticFormWriter.php:794
 msgid "Boost your donation with Gift Aid"
@@ -557,20 +557,20 @@ msgstr ""
 msgid "Burundian Franc"
 msgstr ""
 
-#: app/Services/TransStrings.php:473
+#: app/Services/TransStrings.php:475
 msgid ""
 "By default, Administrators and Paymattic Users can access the Paymattic "
 "dashboard. Select roles below to grant access to others."
 msgstr ""
 
-#: app/Services/TransStrings.php:475
+#: app/Services/TransStrings.php:477
 msgid ""
 "By default, only Administrator have access to manage the paymattic. By "
 "selecting additional roles bellow, you can give access to manage your "
 "paymattic to other user roles."
 msgstr ""
 
-#: app/Services/TransStrings.php:233
+#: app/Services/TransStrings.php:235
 msgid "Caching Interval"
 msgstr ""
 
@@ -582,17 +582,17 @@ msgstr ""
 msgid "Cameroon"
 msgstr ""
 
-#: app/Services/TransStrings.php:421
+#: app/Services/TransStrings.php:423
 msgid "Can this coupon code be combined with other codes"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:439
-#: app/Http/Controllers/SubmissionController.php:525
+#: app/Http/Controllers/SubmissionController.php:440
+#: app/Http/Controllers/SubmissionController.php:526
 #: app/Modules/PaymentMethods/Stripe/CancelSubscription.php:89
 msgid "Can't cancel the subscription at this moment. Please try again"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:389
+#: app/Http/Controllers/SubmissionController.php:390
 msgid "Can't sync the subscription at this moment. Please try again"
 msgstr ""
 
@@ -600,7 +600,7 @@ msgstr ""
 msgid "Canada"
 msgstr ""
 
-#: app/Services/TransStrings.php:312 app/Views/user/dashboard.php:667
+#: app/Services/TransStrings.php:314 app/Views/user/dashboard.php:667
 msgid "Cancel"
 msgstr ""
 
@@ -637,7 +637,7 @@ msgstr ""
 msgid "Cayman Islands"
 msgstr ""
 
-#: app/Services/TransStrings.php:339
+#: app/Services/TransStrings.php:341
 msgid "Center"
 msgstr ""
 
@@ -657,7 +657,7 @@ msgstr ""
 msgid "Chad"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:493
+#: app/Http/Controllers/SubmissionController.php:494
 msgid "Changing status is same as current status"
 msgstr ""
 
@@ -670,15 +670,15 @@ msgstr ""
 msgid "Charity name and HMRC reference are required."
 msgstr ""
 
-#: app/Services/TransStrings.php:272
+#: app/Services/TransStrings.php:274
 msgid "Check All"
 msgstr ""
 
-#: app/Services/TransStrings.php:138
+#: app/Services/TransStrings.php:140
 msgid "Check all"
 msgstr ""
 
-#: app/Services/TransStrings.php:367
+#: app/Services/TransStrings.php:369
 msgid "Check Global Integration Settings"
 msgstr ""
 
@@ -702,15 +702,15 @@ msgstr ""
 msgid "Choose form template"
 msgstr ""
 
-#: app/Services/TransStrings.php:147
+#: app/Services/TransStrings.php:149
 msgid "Choose how Paymattic talks to Stripe for live payments."
 msgstr ""
 
-#: app/Services/TransStrings.php:146
+#: app/Services/TransStrings.php:148
 msgid "Choose how Paymattic talks to Stripe for test payments."
 msgstr ""
 
-#: app/Services/TransStrings.php:454
+#: app/Services/TransStrings.php:456
 msgid "Choose Template"
 msgstr ""
 
@@ -734,27 +734,27 @@ msgstr ""
 msgid "Christmas Island"
 msgstr ""
 
-#: app/Services/TransStrings.php:256
+#: app/Services/TransStrings.php:258
 msgid "Clear Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:274
+#: app/Services/TransStrings.php:276
 msgid "Click Here"
 msgstr ""
 
-#: app/Services/TransStrings.php:266
+#: app/Services/TransStrings.php:268
 msgid "click here"
 msgstr ""
 
-#: app/Services/TransStrings.php:282
+#: app/Services/TransStrings.php:284
 msgid "click here to check again"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:550
+#: app/Modules/Builder/Render.php:555
 msgid "Click to toggle"
 msgstr ""
 
-#: app/Services/TransStrings.php:439
+#: app/Services/TransStrings.php:441
 msgid "Client Secret"
 msgstr ""
 
@@ -763,11 +763,11 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:626
+#: app/Hooks/Handlers/SubmissionHandler.php:725
 msgid "Cloud flare turnstile validation failed. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:255
+#: app/Services/TransStrings.php:257
 msgid "Cloudflare Turnstile Settings"
 msgstr ""
 
@@ -775,7 +775,7 @@ msgstr ""
 msgid "Cocos (Keeling) Islands"
 msgstr ""
 
-#: app/Services/TransStrings.php:426
+#: app/Services/TransStrings.php:428
 msgid ""
 "Collect reCAPTCHA keys according to the reCAPTCHA Mode you used on top of "
 "this"
@@ -785,11 +785,11 @@ msgstr ""
 msgid "Colombia"
 msgstr ""
 
-#: app/Services/TransStrings.php:236
+#: app/Services/TransStrings.php:238
 msgid "Comma as Thousand and Dot as Decimal (EG: 12,000.00)"
 msgstr ""
 
-#: app/Services/TransStrings.php:506
+#: app/Services/TransStrings.php:508
 msgid "Community"
 msgstr ""
 
@@ -806,11 +806,11 @@ msgstr ""
 msgid "Company Name"
 msgstr ""
 
-#: app/Services/TransStrings.php:482
+#: app/Services/TransStrings.php:484
 msgid "Completed"
 msgstr ""
 
-#: app/Services/TransStrings.php:357
+#: app/Services/TransStrings.php:359
 #: app/Services/Integrations/FluentSupport/Bootstrap.php:137
 #: app/Services/Integrations/Slack/Bootstrap.php:107
 #: app/Services/Integrations/FluentCrm/Bootstrap.php:215
@@ -829,7 +829,7 @@ msgstr ""
 msgid "Configuration required!"
 msgstr ""
 
-#: app/Services/TransStrings.php:313
+#: app/Services/TransStrings.php:315
 msgid "Confirm Delete"
 msgstr ""
 
@@ -837,15 +837,15 @@ msgstr ""
 msgid "Confirm subscription cancellation"
 msgstr ""
 
-#: app/Services/TransStrings.php:320
+#: app/Services/TransStrings.php:322
 msgid "Confirmation Message Text"
 msgstr ""
 
-#: app/Services/TransStrings.php:89
+#: app/Services/TransStrings.php:91
 msgid "Confirmation Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:99
+#: app/Services/TransStrings.php:101
 msgid "Confirmation Type"
 msgstr ""
 
@@ -857,13 +857,13 @@ msgstr ""
 msgid "Congo (Kinshasa)"
 msgstr ""
 
-#: app/Services/TransStrings.php:160
+#: app/Services/TransStrings.php:162
 msgid ""
 "Connect the same Stripe account used to create these subscriptions to keep "
 "managing them in Paymattic."
 msgstr ""
 
-#: app/Services/TransStrings.php:141
+#: app/Services/TransStrings.php:143
 msgid "Connect with Stripe"
 msgstr ""
 
@@ -871,11 +871,11 @@ msgstr ""
 msgid "Connect with Stripe (recommended)"
 msgstr ""
 
-#: app/Services/TransStrings.php:140
+#: app/Services/TransStrings.php:142
 msgid "Connect your Stripe account"
 msgstr ""
 
-#: app/Services/TransStrings.php:142
+#: app/Services/TransStrings.php:144
 msgid "Connected"
 msgstr ""
 
@@ -883,7 +883,7 @@ msgstr ""
 msgid "Connection Method"
 msgstr ""
 
-#: app/Services/TransStrings.php:166
+#: app/Services/TransStrings.php:168
 msgid "Connection request expired. Please try again."
 msgstr ""
 
@@ -901,7 +901,7 @@ msgstr ""
 msgid "Contact Tags"
 msgstr ""
 
-#: app/Services/TransStrings.php:275
+#: app/Services/TransStrings.php:277
 msgid "Contact us"
 msgstr ""
 
@@ -909,7 +909,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: app/Services/TransStrings.php:162
+#: app/Services/TransStrings.php:164
 msgid "Continue to Stripe"
 msgstr ""
 
@@ -921,28 +921,28 @@ msgstr ""
 msgid "Costa Rica"
 msgstr ""
 
-#: app/Services/TransStrings.php:168
+#: app/Services/TransStrings.php:170
 msgid "Could not connect Stripe. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:169
+#: app/Services/TransStrings.php:171
 #: app/Modules/PaymentMethods/Stripe/Connect/ConnectConfig.php:418
 msgid "Could not load Stripe account. Please reconnect."
 msgstr ""
 
-#: app/Services/TransStrings.php:398
+#: app/Services/TransStrings.php:400
 msgid "Coupon Code"
 msgstr ""
 
-#: app/Services/TransStrings.php:391
+#: app/Services/TransStrings.php:393
 msgid "Coupon is a pro version feature."
 msgstr ""
 
-#: app/Services/TransStrings.php:396
+#: app/Services/TransStrings.php:398
 msgid "Coupon Title"
 msgstr ""
 
-#: app/Services/TransStrings.php:507
+#: app/Services/TransStrings.php:509
 msgid "Courses"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr ""
 msgid "Create Date"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:80
+#: app/Hooks/Handlers/AdminMenuHandler.php:73
 msgid "Create Form"
 msgstr ""
 
@@ -996,19 +996,19 @@ msgstr ""
 msgid "cURL Version"
 msgstr ""
 
-#: app/Services/TransStrings.php:231
+#: app/Services/TransStrings.php:233
 msgid "Currency"
 msgstr ""
 
-#: app/Services/TransStrings.php:182
+#: app/Services/TransStrings.php:184
 msgid "Currency & Locale Setting"
 msgstr ""
 
-#: app/Services/TransStrings.php:180
+#: app/Services/TransStrings.php:182
 msgid "Currency and Language Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:232
+#: app/Services/TransStrings.php:234
 msgid "Currency Conversion Api Key"
 msgstr ""
 
@@ -1017,23 +1017,23 @@ msgstr ""
 msgid "Currency is required"
 msgstr ""
 
-#: app/Services/TransStrings.php:235
+#: app/Services/TransStrings.php:237
 msgid "Currency Separators"
 msgstr ""
 
-#: app/Services/TransStrings.php:229
+#: app/Services/TransStrings.php:231
 msgid "Currency Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:234
+#: app/Services/TransStrings.php:236
 msgid "Currency Sign Position"
 msgstr ""
 
-#: app/Services/TransStrings.php:376
+#: app/Services/TransStrings.php:378
 msgid "Currency Switcher is a pro feature."
 msgstr ""
 
-#: app/Services/TransStrings.php:375
+#: app/Services/TransStrings.php:377
 msgid "Currency Switcher Settings"
 msgstr ""
 
@@ -1045,49 +1045,55 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:354
+#: app/Modules/FormComponents/DonationComponent.php:355
 msgid "Custom Amount"
 msgstr ""
 
 #. %s: minimum allowed payment amount
-#: app/Hooks/Handlers/SubmissionHandler.php:902
+#: app/Hooks/Handlers/SubmissionHandler.php:1001
 #, php-format
 msgid "Custom amount must be at least %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:206
+#: app/Services/TransStrings.php:523
+msgid ""
+"Custom amounts below this are rejected. Preset amounts are not affected. "
+"Leave empty for no minimum."
+msgstr ""
+
+#: app/Services/TransStrings.php:208
 msgid "Custom CSS"
 msgstr ""
 
-#: app/Services/TransStrings.php:204
+#: app/Services/TransStrings.php:206
 msgid "Custom CSS and JS"
 msgstr ""
 
-#: app/Services/TransStrings.php:211
+#: app/Services/TransStrings.php:213
 msgid "Custom Javascript"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:896
+#: app/Hooks/Handlers/SubmissionHandler.php:995
 msgid "Custom payment amount cannot be negative"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:889
+#: app/Hooks/Handlers/SubmissionHandler.php:988
 msgid "Custom payment amount must be a valid number"
 msgstr ""
 
-#: app/Services/TransStrings.php:179
+#: app/Services/TransStrings.php:181
 msgid "Custom PayPal ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:184
+#: app/Services/TransStrings.php:186
 msgid "Custom Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:177
+#: app/Services/TransStrings.php:179
 msgid "Custom Stripe Credentials"
 msgstr ""
 
-#: app/Services/TransStrings.php:219
+#: app/Services/TransStrings.php:221
 msgid "Custom URL"
 msgstr ""
 
@@ -1111,7 +1117,7 @@ msgstr ""
 msgid "Customer Name"
 msgstr ""
 
-#: app/Services/TransStrings.php:65 app/Hooks/Handlers/AdminMenuHandler.php:114
+#: app/Services/TransStrings.php:65 app/Hooks/Handlers/AdminMenuHandler.php:107
 msgid "Customers"
 msgstr ""
 
@@ -1121,7 +1127,7 @@ msgid ""
 "the cleanest editor"
 msgstr ""
 
-#: app/Services/TransStrings.php:316
+#: app/Services/TransStrings.php:318
 msgid "Customized your form with pro version"
 msgstr ""
 
@@ -1137,11 +1143,11 @@ msgstr ""
 msgid "Czech Republic"
 msgstr ""
 
-#: app/Services/TransStrings.php:487 app/Hooks/Handlers/AdminMenuHandler.php:51
+#: app/Services/TransStrings.php:489
 msgid "Dashboard"
 msgstr ""
 
-#: app/Services/TransStrings.php:291 app/Services/FormPlaceholders.php:273
+#: app/Services/TransStrings.php:293 app/Services/FormPlaceholders.php:273
 #: app/Modules/Builder/SubscriptionEntries.php:68
 #: app/Views/user/dashboard.php:217 app/Views/user/SubmissionTable.php:12
 #: app/Views/elements/user_submissions_table.php:5
@@ -1153,16 +1159,16 @@ msgstr ""
 msgid "Date:"
 msgstr ""
 
-#: app/Services/TransStrings.php:511
-#: app/Modules/FormComponents/DonationComponent.php:305
+#: app/Services/TransStrings.php:513
+#: app/Modules/FormComponents/DonationComponent.php:306
 msgid "Day"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "day"
 msgstr ""
 
-#: app/Services/TransStrings.php:471
+#: app/Services/TransStrings.php:473
 msgid "Days"
 msgstr ""
 
@@ -1170,24 +1176,24 @@ msgstr ""
 msgid "Deactivate"
 msgstr ""
 
-#: app/Services/TransStrings.php:277
+#: app/Services/TransStrings.php:279
 msgid "Deactivate License"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:496
+#: app/Modules/Builder/Render.php:501
 msgid "Dec"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:510
+#: app/Modules/Builder/Render.php:515
 msgid "December"
 msgstr ""
 
-#: app/Services/TransStrings.php:306
+#: app/Services/TransStrings.php:308
 msgid "Default payment method"
 msgstr ""
 
 #. %s: failure reason from Stripe
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:730
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:731
 #, php-format
 msgid "Delayed payment failed in Stripe. Reason: %s"
 msgstr ""
@@ -1212,21 +1218,21 @@ msgstr ""
 msgid "Direct bank transfer"
 msgstr ""
 
-#: app/Services/TransStrings.php:254
+#: app/Services/TransStrings.php:256
 msgid "Disable"
 msgstr ""
 
-#: app/Services/TransStrings.php:244
+#: app/Services/TransStrings.php:246
 msgid "disable"
 msgstr ""
 
-#: app/Services/TransStrings.php:388
+#: app/Services/TransStrings.php:390
 msgid ""
 "Disable IP Address Logging (If you check this then advanced analytics can "
 "not be performed"
 msgstr ""
 
-#: app/Services/TransStrings.php:298
+#: app/Services/TransStrings.php:300
 msgid ""
 "Disable IP Address Logging (If you check this then advanced analytics can "
 "not be performed)"
@@ -1236,15 +1242,15 @@ msgstr ""
 msgid "Disable prorated charges on subscription cancellation"
 msgstr ""
 
-#: app/Services/TransStrings.php:157
+#: app/Services/TransStrings.php:159
 msgid "Disconnect"
 msgstr ""
 
-#: app/Services/TransStrings.php:403
+#: app/Services/TransStrings.php:405
 msgid "Discount Amount / Percent"
 msgstr ""
 
-#: app/Services/TransStrings.php:400
+#: app/Services/TransStrings.php:402
 msgid "Discount Type"
 msgstr ""
 
@@ -1252,11 +1258,11 @@ msgstr ""
 msgid "Discounts"
 msgstr ""
 
-#: app/Services/TransStrings.php:347
+#: app/Services/TransStrings.php:349
 msgid "Display donor avatar"
 msgstr ""
 
-#: app/Services/TransStrings.php:346
+#: app/Services/TransStrings.php:348
 msgid "Display donor name"
 msgstr ""
 
@@ -1268,7 +1274,7 @@ msgstr ""
 msgid "Display name"
 msgstr ""
 
-#: app/Services/TransStrings.php:345
+#: app/Services/TransStrings.php:347
 msgid "Display total collected donation amount"
 msgstr ""
 
@@ -1284,7 +1290,7 @@ msgstr ""
 msgid "Docs"
 msgstr ""
 
-#: app/Services/TransStrings.php:380
+#: app/Services/TransStrings.php:382
 msgid "documentation"
 msgstr ""
 
@@ -1308,24 +1314,30 @@ msgstr ""
 msgid "Donation Amount"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:919
+#: app/Hooks/Handlers/SubmissionHandler.php:1018
 msgid "Donation amount cannot be negative"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:911
+#: app/Hooks/Handlers/SubmissionHandler.php:1010
 msgid "Donation amount must be a valid number"
 msgstr ""
 
-#: app/Services/TransStrings.php:240
+#. %s: minimum donation amount, formatted with the currency sign
+#: app/Hooks/Handlers/SubmissionHandler.php:603
+#, php-format
+msgid "Donation amount must be at least %s"
+msgstr ""
+
+#: app/Services/TransStrings.php:242
 msgid "Donation Leaderboard Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:464
+#: app/Services/TransStrings.php:466
 msgid "Donation Progress Bar Shortcode"
 msgstr ""
 
-#: app/Services/TransStrings.php:132
-#: app/Modules/FormComponents/DonationComponent.php:400
+#: app/Services/TransStrings.php:134
+#: app/Modules/FormComponents/DonationComponent.php:401
 #: app/Views/leaderBoard/template_2.php:158
 #: app/Views/leaderBoard/template_2.php:201
 msgid "Donations"
@@ -1339,15 +1351,15 @@ msgstr ""
 msgid "Donor Details"
 msgstr ""
 
-#: app/Services/TransStrings.php:453
+#: app/Services/TransStrings.php:455
 msgid "Donor leaderboard is a pro feature."
 msgstr ""
 
-#: app/Services/TransStrings.php:461
+#: app/Services/TransStrings.php:463
 msgid "Donor list display order"
 msgstr ""
 
-#: app/Services/TransStrings.php:237
+#: app/Services/TransStrings.php:239
 msgid "Dot as Thousand and Comma as Decimal ( EG: 12.000,00 )"
 msgstr ""
 
@@ -1369,7 +1381,7 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-#: app/Services/TransStrings.php:518
+#: app/Services/TransStrings.php:520
 msgid "Dropdown order:"
 msgstr ""
 
@@ -1377,11 +1389,11 @@ msgstr ""
 msgid "Duplicate Form"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:941
+#: app/Hooks/Handlers/SubmissionHandler.php:1041
 msgid "Dynamic payment amount must be a valid number"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:947
+#: app/Hooks/Handlers/SubmissionHandler.php:1047
 msgid "Dynamic payment amount must be greater than zero."
 msgstr ""
 
@@ -1414,35 +1426,35 @@ msgstr ""
 msgid "Email Address"
 msgstr ""
 
-#: app/Services/TransStrings.php:356
+#: app/Services/TransStrings.php:358
 msgid "Email Body"
 msgstr ""
 
-#: app/Services/TransStrings.php:449
+#: app/Services/TransStrings.php:451
 msgid "Email Notification Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:115
+#: app/Services/TransStrings.php:117
 msgid "Email Notifications"
 msgstr ""
 
-#: app/Services/TransStrings.php:355
+#: app/Services/TransStrings.php:357
 msgid "Email Subject"
 msgstr ""
 
-#: app/Services/TransStrings.php:353
+#: app/Services/TransStrings.php:355
 msgid "Email To"
 msgstr ""
 
-#: app/Services/TransStrings.php:350
+#: app/Services/TransStrings.php:352
 msgid "Enable \"Progress Bar\""
 msgstr ""
 
-#: app/Services/TransStrings.php:349 app/Services/TransStrings.php:466
+#: app/Services/TransStrings.php:351 app/Services/TransStrings.php:468
 msgid "Enable \"Statistic\""
 msgstr ""
 
-#: app/Services/TransStrings.php:450
+#: app/Services/TransStrings.php:452
 msgid ""
 "Enable and Configure global subscription cancellation email notifications."
 msgstr ""
@@ -1451,7 +1463,7 @@ msgstr ""
 msgid "Enable Confirm Email Field"
 msgstr ""
 
-#: app/Services/TransStrings.php:196
+#: app/Services/TransStrings.php:198
 msgid "Enable Default form styles"
 msgstr ""
 
@@ -1463,15 +1475,15 @@ msgstr ""
 msgid "Enable Dynamic Tag Selection"
 msgstr ""
 
-#: app/Services/TransStrings.php:451
+#: app/Services/TransStrings.php:453
 msgid "Enable Email Notification"
 msgstr ""
 
-#: app/Services/TransStrings.php:247
+#: app/Services/TransStrings.php:249
 msgid "Enable Honeypot Security"
 msgstr ""
 
-#: app/Services/TransStrings.php:250
+#: app/Services/TransStrings.php:252
 msgid "Enable Paymattic Coupon Module"
 msgstr ""
 
@@ -1481,11 +1493,11 @@ msgstr ""
 msgid "Enable This feed"
 msgstr ""
 
-#: app/Services/TransStrings.php:443
+#: app/Services/TransStrings.php:445
 msgid "Enable User dashboard module"
 msgstr ""
 
-#: app/Services/TransStrings.php:248
+#: app/Services/TransStrings.php:250
 msgid ""
 "Enable your users to apply coupon/discount code while purchasing something "
 "using Paymattic Payment Module. Just activate this module and setup your "
@@ -1496,36 +1508,36 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: app/Services/TransStrings.php:413
+#: app/Services/TransStrings.php:415
 msgid "End Date"
 msgstr ""
 
-#: app/Services/TransStrings.php:486
+#: app/Services/TransStrings.php:488
 msgid "Enroll in course"
 msgstr ""
 
-#: app/Services/TransStrings.php:406
+#: app/Services/TransStrings.php:408
 msgid "Enter minimum amount (leave blank if none"
 msgstr ""
 
-#: app/Services/TransStrings.php:404
+#: app/Services/TransStrings.php:406
 msgid "Enter the discount percentage. 10 = 10%"
 msgstr ""
 
-#: app/Services/TransStrings.php:321
+#: app/Services/TransStrings.php:323
 msgid "Enter the text you would like the user to"
 msgstr ""
 
-#: app/Services/TransStrings.php:331
+#: app/Services/TransStrings.php:333
 msgid "Enter the URL of the webpage you would"
 msgstr ""
 
-#: app/Services/TransStrings.php:399
+#: app/Services/TransStrings.php:401
 msgid ""
 "Enter your discount code (e.g. 10PERCENT) using only letters and numbers."
 msgstr ""
 
-#: app/Services/TransStrings.php:279
+#: app/Services/TransStrings.php:281
 msgid "Enter your license key"
 msgstr ""
 
@@ -1535,20 +1547,20 @@ msgid ""
 "MailChimp account and go to<br>Profile -> Extras -> Api Keys"
 msgstr ""
 
-#: app/Services/TransStrings.php:438
+#: app/Services/TransStrings.php:440
 msgid "Enter your Turnstile Secret Key, if you do not have"
 msgstr ""
 
-#: app/Services/TransStrings.php:434
+#: app/Services/TransStrings.php:436
 msgid "Enter your Turnstile Site Key, if you do not have"
 msgstr ""
 
-#: app/Services/TransStrings.php:18 app/Hooks/Handlers/AdminMenuHandler.php:85
+#: app/Services/TransStrings.php:18 app/Hooks/Handlers/AdminMenuHandler.php:78
 #: app/Views/admin/global/global_menu.php:23
 msgid "Entries"
 msgstr ""
 
-#: app/Services/TransStrings.php:77
+#: app/Services/TransStrings.php:79
 msgid "Entry Status"
 msgstr ""
 
@@ -1558,6 +1570,10 @@ msgstr ""
 
 #: app/Services/CountryNames.php:94
 msgid "Eritrea"
+msgstr ""
+
+#: app/Services/TransStrings.php:69
+msgid "Error"
 msgstr ""
 
 #: app/Services/CountryNames.php:95
@@ -1574,35 +1590,35 @@ msgid ""
 "conditional logic, CSS class, etc"
 msgstr ""
 
-#: app/Services/TransStrings.php:407
+#: app/Services/TransStrings.php:409
 msgid "Expiration"
 msgstr ""
 
-#: app/Services/TransStrings.php:414
+#: app/Services/TransStrings.php:416
 msgid "Expiration date (yyyy-mm-dd) or leave blank if none."
 msgstr ""
 
-#: app/Services/TransStrings.php:469
+#: app/Services/TransStrings.php:471
 msgid "Expiration Time Type"
 msgstr ""
 
-#: app/Services/TransStrings.php:394
+#: app/Services/TransStrings.php:396
 msgid "Expire Date"
 msgstr ""
 
-#: app/Services/TransStrings.php:110
+#: app/Services/TransStrings.php:112
 msgid "Export"
 msgstr ""
 
-#: app/Services/TransStrings.php:111
+#: app/Services/TransStrings.php:113
 msgid "Export as CSV"
 msgstr ""
 
-#: app/Services/TransStrings.php:112
+#: app/Services/TransStrings.php:114
 msgid "Export as Excel (xlsv)"
 msgstr ""
 
-#: app/Services/TransStrings.php:113
+#: app/Services/TransStrings.php:115
 msgid "Export as ODS"
 msgstr ""
 
@@ -1610,7 +1626,7 @@ msgstr ""
 msgid "Export failed. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:262
+#: app/Services/TransStrings.php:264
 msgid "Export Form"
 msgstr ""
 
@@ -1635,11 +1651,11 @@ msgstr ""
 msgid "Faroe Islands"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:486
+#: app/Modules/Builder/Render.php:491
 msgid "Feb"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:500
+#: app/Modules/Builder/Render.php:505
 msgid "February"
 msgstr ""
 
@@ -1673,15 +1689,15 @@ msgstr ""
 msgid "File Upload"
 msgstr ""
 
-#: app/Services/TransStrings.php:82
+#: app/Services/TransStrings.php:84
 msgid "Filter By Entry Status"
 msgstr ""
 
-#: app/Services/TransStrings.php:80
+#: app/Services/TransStrings.php:82
 msgid "Filter By Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:81
+#: app/Services/TransStrings.php:83
 msgid "Filter By Payment Status"
 msgstr ""
 
@@ -1743,11 +1759,11 @@ msgstr ""
 msgid "FluentCRM Profile"
 msgstr ""
 
-#: app/Services/TransStrings.php:245
+#: app/Services/TransStrings.php:247
 msgid "For all form"
 msgstr ""
 
-#: app/Services/TransStrings.php:246
+#: app/Services/TransStrings.php:248
 msgid "For specific form"
 msgstr ""
 
@@ -1757,28 +1773,28 @@ msgid ""
 "owner to get a new copy of your document."
 msgstr ""
 
-#: app/Services/TransStrings.php:448
+#: app/Services/TransStrings.php:450
 msgid "Force User Redirect"
 msgstr ""
 
-#: app/Services/TransStrings.php:73
+#: app/Services/TransStrings.php:75
 #: app/Views/elements/user_submissions_table.php:6
 msgid "Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:90
+#: app/Services/TransStrings.php:92
 msgid "Form Confirmation Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:185
+#: app/Services/TransStrings.php:187
 msgid "Form Design Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:192
+#: app/Services/TransStrings.php:194
 msgid "Form Element Stylings"
 msgstr ""
 
-#: app/Services/TransStrings.php:109
+#: app/Services/TransStrings.php:111
 msgid "Form Entries"
 msgstr ""
 
@@ -1792,19 +1808,19 @@ msgstr ""
 msgid "Form has been successfully submitted"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:58
+#: app/Hooks/Handlers/SubmissionHandler.php:61
 msgid "Form ID is required."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:976
+#: app/Hooks/Handlers/SubmissionHandler.php:1076
 msgid "Form is successfully submitted"
 msgstr ""
 
-#: app/Services/TransStrings.php:193
+#: app/Services/TransStrings.php:195
 msgid "Form Labels Font Weight"
 msgstr ""
 
-#: app/Services/TransStrings.php:187
+#: app/Services/TransStrings.php:189
 msgid "Form Layout"
 msgstr ""
 
@@ -1820,11 +1836,11 @@ msgstr ""
 msgid "Form query error"
 msgstr ""
 
-#: app/Services/TransStrings.php:198
+#: app/Services/TransStrings.php:200
 msgid "Form Scheduling"
 msgstr ""
 
-#: app/Services/TransStrings.php:202
+#: app/Services/TransStrings.php:204
 msgid "Form Scheduling & Restrictions"
 msgstr ""
 
@@ -1853,23 +1869,23 @@ msgstr ""
 msgid "Form successfully updated"
 msgstr ""
 
-#: app/Services/TransStrings.php:311
+#: app/Services/TransStrings.php:313
 msgid "Form Title"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:634
-#: app/Hooks/Handlers/SubmissionHandler.php:651
-#: app/Hooks/Handlers/SubmissionHandler.php:880
-#: app/Modules/FormComponents/DonationComponent.php:735
+#: app/Hooks/Handlers/SubmissionHandler.php:733
+#: app/Hooks/Handlers/SubmissionHandler.php:750
+#: app/Hooks/Handlers/SubmissionHandler.php:979
+#: app/Modules/FormComponents/DonationComponent.php:746
 msgid "Form Validation failed"
 msgstr ""
 
-#: app/Services/TransStrings.php:513
-#: app/Modules/FormComponents/DonationComponent.php:307
+#: app/Services/TransStrings.php:515
+#: app/Modules/FormComponents/DonationComponent.php:308
 msgid "Fortnight"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "fortnight"
 msgstr ""
 
@@ -1893,19 +1909,19 @@ msgstr ""
 msgid "French Southern Territories"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:529
+#: app/Modules/Builder/Render.php:534
 msgid "Fri"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:520
+#: app/Modules/Builder/Render.php:525
 msgid "Friday"
 msgstr ""
 
-#: app/Services/TransStrings.php:360
+#: app/Services/TransStrings.php:362
 msgid "From Email"
 msgstr ""
 
-#: app/Services/TransStrings.php:359
+#: app/Services/TransStrings.php:361
 msgid "From Name"
 msgstr ""
 
@@ -1914,7 +1930,7 @@ msgstr ""
 msgid "Full Name"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:359
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:361
 msgid "Full payment captured successfully. Charge ID: "
 msgstr ""
 
@@ -1936,7 +1952,7 @@ msgstr ""
 msgid "General Error"
 msgstr ""
 
-#: app/Services/TransStrings.php:228 app/Views/admin/settings/index.php:29
+#: app/Services/TransStrings.php:230 app/Views/admin/settings/index.php:29
 msgid "General Settings"
 msgstr ""
 
@@ -1948,7 +1964,7 @@ msgstr ""
 msgid "Germany"
 msgstr ""
 
-#: app/Services/TransStrings.php:377
+#: app/Services/TransStrings.php:379
 msgid "Get api key from"
 msgstr ""
 
@@ -2019,11 +2035,11 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:348
+#: app/Services/TransStrings.php:350
 msgid "Go to Donation Progress Item settings"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:406
+#: app/Modules/FormComponents/DonationComponent.php:407
 msgid "Goal"
 msgstr ""
 
@@ -2079,8 +2095,8 @@ msgstr ""
 msgid "Haiti"
 msgstr ""
 
-#: app/Services/TransStrings.php:516
-#: app/Modules/FormComponents/DonationComponent.php:310
+#: app/Services/TransStrings.php:518
+#: app/Modules/FormComponents/DonationComponent.php:311
 msgid "Half Year"
 msgstr ""
 
@@ -2088,11 +2104,11 @@ msgstr ""
 msgid "Half yearly interval count can not be more than 6"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "half_year"
 msgstr ""
 
-#: app/Services/TransStrings.php:281
+#: app/Services/TransStrings.php:283
 msgid "Have a new license key? Please"
 msgstr ""
 
@@ -2100,25 +2116,25 @@ msgstr ""
 msgid "Heard Island and McDonald Islands"
 msgstr ""
 
-#: app/Services/TransStrings.php:88
+#: app/Services/TransStrings.php:90
 msgid ""
 "Here is the list of all Paymattic modules. You can enable or disable the "
 "modules based on your need."
 msgstr ""
 
-#: app/Services/TransStrings.php:238
+#: app/Services/TransStrings.php:240
 msgid "Hide decimal points for rounded numbers"
 msgstr ""
 
-#: app/Services/TransStrings.php:127
+#: app/Services/TransStrings.php:129
 msgid "Hide Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:335
+#: app/Services/TransStrings.php:337
 msgid "Hide Submit Button"
 msgstr ""
 
-#: app/Services/TransStrings.php:383
+#: app/Services/TransStrings.php:385
 msgid "Higher Caching interval will reduces the amount API request."
 msgstr ""
 
@@ -2126,7 +2142,7 @@ msgstr ""
 msgid "Honduras"
 msgstr ""
 
-#: app/Services/TransStrings.php:385
+#: app/Services/TransStrings.php:387
 msgid "Honeypot Security"
 msgstr ""
 
@@ -2134,11 +2150,11 @@ msgstr ""
 msgid "Hong Kong"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:548
+#: app/Modules/FormComponents/DonationComponent.php:559
 msgid "House name or number"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:728
+#: app/Modules/FormComponents/DonationComponent.php:739
 msgid "House name or number is required for Gift Aid."
 msgstr ""
 
@@ -2215,48 +2231,48 @@ msgid ""
 msgstr ""
 
 #. %1$s and %2$s are Stripe webhook event names.
-#: app/Services/TransStrings.php:173
+#: app/Services/TransStrings.php:175
 #, php-format
 msgid ""
 "If you accept SEPA Direct Debit or other bank debits, please add the %1$s "
 "and %2$s events to your webhook (URL below)."
 msgstr ""
 
-#: app/Services/TransStrings.php:269
+#: app/Services/TransStrings.php:271
 msgid "If you already renewed your license then please"
 msgstr ""
 
-#: app/Services/TransStrings.php:161
+#: app/Services/TransStrings.php:163
 msgid ""
 "If you connect a different Stripe account, existing subscriptions will "
 "continue charging customers, but Paymattic will no longer be able to track "
 "renewals, cancel subscriptions, or issue refunds."
 msgstr ""
 
-#: app/Services/TransStrings.php:386
+#: app/Services/TransStrings.php:388
 msgid ""
 "If you enable this then Paymattic will verify honeypot security. Most of the "
 "time, bots will fail this test."
 msgstr ""
 
-#: app/Services/TransStrings.php:294
+#: app/Services/TransStrings.php:296
 msgid ""
 "If you want use donation leaderboard then you have to use this shortcode"
 msgstr ""
 
-#: app/Services/TransStrings.php:263
+#: app/Services/TransStrings.php:265
 msgid "Import Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:378
+#: app/Services/TransStrings.php:380
 msgid "in case you want to use currency switcher in your form."
 msgstr ""
 
-#: app/Services/TransStrings.php:295
+#: app/Services/TransStrings.php:297
 msgid "in your page or post. for more customization follow this"
 msgstr ""
 
-#: app/Services/TransStrings.php:420
+#: app/Services/TransStrings.php:422
 msgid "Inactive"
 msgstr ""
 
@@ -2272,11 +2288,11 @@ msgstr ""
 msgid "Initial Amount"
 msgstr ""
 
-#: app/Services/TransStrings.php:344
+#: app/Services/TransStrings.php:346
 msgid "Initial Raised Amount"
 msgstr ""
 
-#: app/Services/TransStrings.php:195
+#: app/Services/TransStrings.php:197
 msgid "Input Item Styles"
 msgstr ""
 
@@ -2298,7 +2314,7 @@ msgid ""
 "org."
 msgstr ""
 
-#: app/Services/TransStrings.php:126
+#: app/Services/TransStrings.php:128
 msgid "Integration"
 msgstr ""
 
@@ -2314,16 +2330,16 @@ msgstr ""
 msgid "Integration successfully updated"
 msgstr ""
 
-#: app/Services/TransStrings.php:19 app/Hooks/Handlers/AdminMenuHandler.php:121
+#: app/Services/TransStrings.php:19 app/Hooks/Handlers/AdminMenuHandler.php:114
 #: app/Views/admin/global/global_menu.php:27
 msgid "Integrations"
 msgstr ""
 
-#: app/Services/TransStrings.php:519 app/Views/user/dashboard.php:401
+#: app/Services/TransStrings.php:521 app/Views/user/dashboard.php:401
 msgid "Interval"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:335
+#: app/Http/Controllers/SubmissionController.php:336
 msgid ""
 "Invalid capture amount. Amount must be a positive integer in minor units "
 "(cents)."
@@ -2334,8 +2350,15 @@ msgstr ""
 msgid "Invalid currency"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:500
-#: app/Hooks/Handlers/SubmissionHandler.php:930
+#: app/Services/TransStrings.php:70
+#: app/Http/Controllers/ReportsController.php:49
+#: app/Http/Controllers/ReportsController.php:59
+#: app/Http/Controllers/ReportsController.php:69
+msgid "Invalid customer email."
+msgstr ""
+
+#: app/Hooks/Handlers/SubmissionHandler.php:520
+#: app/Hooks/Handlers/SubmissionHandler.php:1029
 msgid "Invalid donation amount."
 msgstr ""
 
@@ -2353,12 +2376,12 @@ msgstr ""
 msgid "Invalid MailChimp API key %s supplied."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:844
-#: app/Hooks/Handlers/SubmissionHandler.php:860
+#: app/Hooks/Handlers/SubmissionHandler.php:943
+#: app/Hooks/Handlers/SubmissionHandler.php:959
 msgid "Invalid payment item selection."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:711
+#: app/Hooks/Handlers/SubmissionHandler.php:810
 msgid "Invalid quantity value."
 msgstr ""
 
@@ -2370,7 +2393,7 @@ msgstr ""
 msgid "Invalid request."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:70
+#: app/Hooks/Handlers/SubmissionHandler.php:73
 msgid "Invalid request. Please try again"
 msgstr ""
 
@@ -2379,7 +2402,7 @@ msgstr ""
 msgid "Invalid settings provided."
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:418
+#: app/Http/Controllers/SubmissionController.php:419
 msgid "Invalid status data."
 msgstr ""
 
@@ -2387,23 +2410,23 @@ msgstr ""
 msgid "Invalid submission. No receipt found"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:430
+#: app/Http/Controllers/SubmissionController.php:431
 msgid "Invalid subscription data."
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:478
+#: app/Http/Controllers/SubmissionController.php:479
 msgid "Invalid subscription payment data."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:743
+#: app/Hooks/Handlers/SubmissionHandler.php:842
 msgid "Invalid subscription plan selection."
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:449
+#: app/Http/Controllers/SubmissionController.php:450
 msgid "Invalid subscription status."
 msgstr ""
 
-#: app/Services/TransStrings.php:253
+#: app/Services/TransStrings.php:255
 msgid "Invisible"
 msgstr ""
 
@@ -2433,7 +2456,7 @@ msgid "Ireland"
 msgstr ""
 
 #: app/Modules/FormComponents/BaseComponent.php:468
-#: app/Modules/Builder/Render.php:561
+#: app/Modules/Builder/Render.php:566
 msgid "is required"
 msgstr ""
 
@@ -2449,12 +2472,12 @@ msgstr ""
 msgid "Italy"
 msgstr ""
 
-#: app/Services/TransStrings.php:56 app/Modules/Builder/Render.php:565
+#: app/Services/TransStrings.php:56 app/Modules/Builder/Render.php:570
 #: app/Views/elements/order_items_table.php:16
 msgid "Item"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:191
+#: app/Http/Controllers/SubmissionController.php:192
 msgid "Item has been marked as "
 msgstr ""
 
@@ -2474,11 +2497,11 @@ msgstr ""
 msgid "Jamaica"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:485
+#: app/Modules/Builder/Render.php:490
 msgid "Jan"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:499
+#: app/Modules/Builder/Render.php:504
 msgid "January"
 msgstr ""
 
@@ -2494,7 +2517,7 @@ msgstr ""
 msgid "Jersey"
 msgstr ""
 
-#: app/Services/TransStrings.php:485
+#: app/Services/TransStrings.php:487
 msgid "Join Space"
 msgstr ""
 
@@ -2502,19 +2525,19 @@ msgstr ""
 msgid "Jordan"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:491
+#: app/Modules/Builder/Render.php:496
 msgid "Jul"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:505
+#: app/Modules/Builder/Render.php:510
 msgid "July"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:490
+#: app/Modules/Builder/Render.php:495
 msgid "Jun"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:504
+#: app/Modules/Builder/Render.php:509
 msgid "June"
 msgstr ""
 
@@ -2542,7 +2565,7 @@ msgstr ""
 msgid "Kyrgyzstan"
 msgstr ""
 
-#: app/Services/TransStrings.php:188
+#: app/Services/TransStrings.php:190
 msgid "Label Alignment"
 msgstr ""
 
@@ -2566,6 +2589,10 @@ msgstr ""
 msgid "Latvia"
 msgstr ""
 
+#: app/Modules/LeaderBoard/Render.php:118
+msgid "Leaderboard is not available."
+msgstr ""
+
 #: app/Views/leaderBoard/template_0.php:5
 msgid "Leaderboard template not found"
 msgstr ""
@@ -2574,7 +2601,7 @@ msgstr ""
 msgid "Lebanon"
 msgstr ""
 
-#: app/Services/TransStrings.php:337
+#: app/Services/TransStrings.php:339
 msgid "Left"
 msgstr ""
 
@@ -2582,11 +2609,11 @@ msgstr ""
 msgid "Lesotho"
 msgstr ""
 
-#: app/Services/TransStrings.php:503
+#: app/Services/TransStrings.php:505
 msgid "Lesson"
 msgstr ""
 
-#: app/Services/TransStrings.php:499
+#: app/Services/TransStrings.php:501
 msgid "Lessons"
 msgstr ""
 
@@ -2598,15 +2625,15 @@ msgstr ""
 msgid "Libya"
 msgstr ""
 
-#: app/Services/TransStrings.php:302
+#: app/Services/TransStrings.php:304
 msgid "License Key"
 msgstr ""
 
-#: app/Services/TransStrings.php:273
+#: app/Services/TransStrings.php:275
 msgid "Licensing"
 msgstr ""
 
-#: app/Services/TransStrings.php:284
+#: app/Services/TransStrings.php:286
 msgid "Licensing has been expired"
 msgstr ""
 
@@ -2614,28 +2641,28 @@ msgstr ""
 msgid "Liechtenstein"
 msgstr ""
 
-#: app/Services/TransStrings.php:332
+#: app/Services/TransStrings.php:334
 msgid "like the user to be redirected to after"
 msgstr ""
 
-#: app/Services/TransStrings.php:137
+#: app/Services/TransStrings.php:139
 msgid "Limit accepted methods "
 msgstr ""
 
-#: app/Services/TransStrings.php:199
+#: app/Services/TransStrings.php:201
 msgid "Limit by payments"
 msgstr ""
 
-#: app/Services/TransStrings.php:408
+#: app/Services/TransStrings.php:410
 msgid "Limit Per User(Email Based)"
 msgstr ""
 
-#: app/Services/TransStrings.php:58 app/Modules/Builder/Render.php:568
+#: app/Services/TransStrings.php:58 app/Modules/Builder/Render.php:573
 #: app/Views/elements/order_items_table.php:26
 msgid "Line Total"
 msgstr ""
 
-#: app/Services/TransStrings.php:296
+#: app/Services/TransStrings.php:298
 msgid "link"
 msgstr ""
 
@@ -2643,13 +2670,13 @@ msgstr ""
 msgid "Lithuania"
 msgstr ""
 
-#: app/Services/TransStrings.php:164
+#: app/Services/TransStrings.php:166
 #: app/Modules/PaymentMethods/Offline/OfflineSettings.php:33
 #: app/Modules/PaymentMethods/Stripe/Stripe.php:571
 msgid "Live Mode"
 msgstr ""
 
-#: app/Services/TransStrings.php:153
+#: app/Services/TransStrings.php:155
 msgid "Live mode is on. Real payments are processed and customers are charged."
 msgstr ""
 
@@ -2676,7 +2703,7 @@ msgstr ""
 msgid "Load More"
 msgstr ""
 
-#: app/Services/TransStrings.php:508
+#: app/Services/TransStrings.php:510
 msgid "Loading..."
 msgstr ""
 
@@ -2684,11 +2711,11 @@ msgstr ""
 msgid "Locale"
 msgstr ""
 
-#: app/Services/TransStrings.php:200
+#: app/Services/TransStrings.php:202
 msgid "Login Requirement Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:489 app/Views/user/dashboard.php:117
+#: app/Services/TransStrings.php:491 app/Views/user/dashboard.php:117
 msgid "Logout"
 msgstr ""
 
@@ -2735,11 +2762,11 @@ msgstr ""
 msgid "Mailchimp Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:194
+#: app/Services/TransStrings.php:196
 msgid "Make Labels as bold"
 msgstr ""
 
-#: app/Services/TransStrings.php:336
+#: app/Services/TransStrings.php:338
 msgid "Make validation failed after submit"
 msgstr ""
 
@@ -2767,7 +2794,7 @@ msgstr ""
 msgid "Malta"
 msgstr ""
 
-#: app/Services/TransStrings.php:488
+#: app/Services/TransStrings.php:490
 msgid "Manage Subscription"
 msgstr ""
 
@@ -2775,11 +2802,11 @@ msgstr ""
 msgid "Manually enter API keys"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:487
+#: app/Modules/Builder/Render.php:492
 msgid "Mar"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:501
+#: app/Modules/Builder/Render.php:506
 msgid "March"
 msgstr ""
 
@@ -2807,7 +2834,7 @@ msgstr ""
 msgid "Max Input Vars"
 msgstr ""
 
-#: app/Services/TransStrings.php:197
+#: app/Services/TransStrings.php:199
 msgid "Maximum Number of Entries"
 msgstr ""
 
@@ -2825,7 +2852,7 @@ msgid ""
 "Maximum Quantity must be greater than or equal to Minimum Quantity for item:"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:489 app/Modules/Builder/Render.php:503
+#: app/Modules/Builder/Render.php:494 app/Modules/Builder/Render.php:508
 msgid "May"
 msgstr ""
 
@@ -2833,7 +2860,7 @@ msgstr ""
 msgid "Mayotte"
 msgstr ""
 
-#: app/Services/TransStrings.php:502
+#: app/Services/TransStrings.php:504
 msgid "Member"
 msgstr ""
 
@@ -2841,11 +2868,11 @@ msgstr ""
 msgid "Member since"
 msgstr ""
 
-#: app/Services/TransStrings.php:498
+#: app/Services/TransStrings.php:500
 msgid "Members"
 msgstr ""
 
-#: app/Services/TransStrings.php:100
+#: app/Services/TransStrings.php:102
 msgid "Message to show"
 msgstr ""
 
@@ -2857,12 +2884,22 @@ msgstr ""
 msgid "Micronesia"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:284
+#: app/Hooks/Handlers/AdminMenuHandler.php:277
 msgid "Migrator"
 msgstr ""
 
-#: app/Services/TransStrings.php:405
+#: app/Services/TransStrings.php:407
 msgid "Min Purchase Amount"
+msgstr ""
+
+#: app/Services/TransStrings.php:522
+msgid "Minimum custom amount"
+msgstr ""
+
+#. %s: minimum custom donation amount, formatted with the currency sign
+#: app/Modules/FormComponents/DonationComponent.php:450
+#, php-format
+msgid "Minimum custom amount: %s"
 msgstr ""
 
 #. %d: minimum quantity value
@@ -2875,11 +2912,11 @@ msgstr ""
 msgid "Minimum Quantity must be 0 or greater for item:"
 msgstr ""
 
-#: app/Services/TransStrings.php:470
+#: app/Services/TransStrings.php:472
 msgid "Minutes"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1252
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1286
 msgid "Missing Stripe charge ID for refund."
 msgstr ""
 
@@ -2891,7 +2928,7 @@ msgstr ""
 msgid "Moldova"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:525
+#: app/Modules/Builder/Render.php:530
 msgid "Mon"
 msgstr ""
 
@@ -2899,7 +2936,7 @@ msgstr ""
 msgid "Monaco"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:516
+#: app/Modules/Builder/Render.php:521
 msgid "Monday"
 msgstr ""
 
@@ -2911,12 +2948,12 @@ msgstr ""
 msgid "Montenegro"
 msgstr ""
 
-#: app/Services/TransStrings.php:514
-#: app/Modules/FormComponents/DonationComponent.php:308
+#: app/Services/TransStrings.php:516
+#: app/Modules/FormComponents/DonationComponent.php:309
 msgid "Month"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "month"
 msgstr ""
 
@@ -2928,11 +2965,11 @@ msgstr ""
 msgid "Montserrat"
 msgstr ""
 
-#: app/Services/TransStrings.php:493
+#: app/Services/TransStrings.php:495
 msgid "more time today"
 msgstr ""
 
-#: app/Services/TransStrings.php:494
+#: app/Services/TransStrings.php:496
 msgid "more times today"
 msgstr ""
 
@@ -2970,11 +3007,11 @@ msgstr ""
 msgid "must be at most %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:481
+#: app/Services/TransStrings.php:483
 msgid "My Courses"
 msgstr ""
 
-#: app/Services/TransStrings.php:477
+#: app/Services/TransStrings.php:479
 msgid "My Spaces"
 msgstr ""
 
@@ -3022,7 +3059,7 @@ msgstr ""
 msgid "Nepal"
 msgstr ""
 
-#: app/Services/TransStrings.php:292
+#: app/Services/TransStrings.php:294
 msgid "Net"
 msgstr ""
 
@@ -3034,7 +3071,7 @@ msgstr ""
 msgid "New Caledonia"
 msgstr ""
 
-#: app/Services/TransStrings.php:287
+#: app/Services/TransStrings.php:289
 msgid "New Customers"
 msgstr ""
 
@@ -3048,7 +3085,7 @@ msgstr ""
 msgid "Newest"
 msgstr ""
 
-#: app/Services/TransStrings.php:463
+#: app/Services/TransStrings.php:465
 msgid "Newest first"
 msgstr ""
 
@@ -3057,7 +3094,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:482
+#: app/Modules/Builder/Render.php:487
 msgid "Next Month"
 msgstr ""
 
@@ -3066,7 +3103,7 @@ msgid "Next page"
 msgstr ""
 
 #. %s: next retry datetime (UTC)
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:644
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:645
 #, php-format
 msgid "Next retry: %s UTC."
 msgstr ""
@@ -3097,11 +3134,11 @@ msgstr ""
 msgid "No donor found yet!"
 msgstr ""
 
-#: app/Services/TransStrings.php:122
+#: app/Services/TransStrings.php:124
 msgid "No email notifications configured yet."
 msgstr ""
 
-#: app/Services/TransStrings.php:395
+#: app/Services/TransStrings.php:397
 msgid "No Expire Date"
 msgstr ""
 
@@ -3113,11 +3150,11 @@ msgstr ""
 msgid "No form found when duplicating the form"
 msgstr ""
 
-#: app/Services/TransStrings.php:392
+#: app/Services/TransStrings.php:394
 msgid "No Limit"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:370
+#: app/Http/Controllers/SubmissionController.php:371
 msgid "No payment method on record for this entry."
 msgstr ""
 
@@ -3161,23 +3198,23 @@ msgstr ""
 msgid "Not Enabled (issue)"
 msgstr ""
 
-#: app/Services/TransStrings.php:293
+#: app/Services/TransStrings.php:295
 msgid "Note"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:167
+#: app/Http/Controllers/SubmissionController.php:168
 msgid "Note successfully added"
 msgstr ""
 
-#: app/Services/TransStrings.php:352
+#: app/Services/TransStrings.php:354
 msgid "Notification Title"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:495
+#: app/Modules/Builder/Render.php:500
 msgid "Nov"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:509
+#: app/Modules/Builder/Render.php:514
 msgid "November"
 msgstr ""
 
@@ -3185,11 +3222,11 @@ msgstr ""
 msgid "Number of entry has been exceeds, Please check back later"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:494
+#: app/Modules/Builder/Render.php:499
 msgid "Oct"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:508
+#: app/Modules/Builder/Render.php:513
 msgid "October"
 msgstr ""
 
@@ -3223,11 +3260,11 @@ msgstr ""
 msgid "Oman"
 msgstr ""
 
-#: app/Services/TransStrings.php:381
+#: app/Services/TransStrings.php:383
 msgid "on how to get Api Key from"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1170
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1194
 msgid "One time Payment Successfully handled by admin. Charge ID: "
 msgstr ""
 
@@ -3235,7 +3272,7 @@ msgstr ""
 msgid "One time Payment Successfully made via stripe. Charge ID: "
 msgstr ""
 
-#: app/Services/TransStrings.php:151
+#: app/Services/TransStrings.php:153
 msgid "One-click OAuth. Keys are managed and rotated for you."
 msgstr ""
 
@@ -3249,7 +3286,7 @@ msgid ""
 "records."
 msgstr ""
 
-#: app/Services/TransStrings.php:418
+#: app/Services/TransStrings.php:420
 msgid "Optional for all payment forms."
 msgstr ""
 
@@ -3276,15 +3313,15 @@ msgstr ""
 msgid "Other Fields"
 msgstr ""
 
-#: app/Services/TransStrings.php:297
+#: app/Services/TransStrings.php:299
 msgid "Other Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:484
+#: app/Services/TransStrings.php:486
 msgid "Other Spaces"
 msgstr ""
 
-#: app/Services/TransStrings.php:144
+#: app/Services/TransStrings.php:146
 msgid "Owner"
 msgstr ""
 
@@ -3322,12 +3359,12 @@ msgstr ""
 msgid "Paraguayan Guaraní"
 msgstr ""
 
-#: app/Services/TransStrings.php:152
+#: app/Services/TransStrings.php:154
 msgid "Paste publishable and secret keys from your dashboard."
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:34
-#: app/Hooks/Handlers/AdminMenuHandler.php:610
+#: app/Hooks/Handlers/AdminMenuHandler.php:603
 msgid "Paymattic"
 msgstr ""
 
@@ -3335,15 +3372,15 @@ msgstr ""
 msgid "Paymattic - Payments made simple"
 msgstr ""
 
-#: app/Services/TransStrings.php:270
+#: app/Services/TransStrings.php:272
 msgid "Paymattic Admin Permission"
 msgstr ""
 
-#: app/Services/TransStrings.php:474
+#: app/Services/TransStrings.php:476
 msgid "Paymattic Admin Permissions"
 msgstr ""
 
-#: app/Services/TransStrings.php:249
+#: app/Services/TransStrings.php:251
 msgid "Paymattic Coupon Module"
 msgstr ""
 
@@ -3355,14 +3392,14 @@ msgstr ""
 msgid "Paymattic Global Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:257
+#: app/Services/TransStrings.php:259
 msgid ""
 "Paymattic integrates with Cloudflare Turnstile, a free service that protects "
 "your website from spam and abuse. Please note, these settings are required "
 "only if you decide to use the Turnstile field."
 msgstr ""
 
-#: app/Services/TransStrings.php:431
+#: app/Services/TransStrings.php:433
 msgid ""
 "Paymattic integrates with Cloudflare Turnstile, a free service that protects "
 "your website from spam and abuse.Please note, these settings are required "
@@ -3373,7 +3410,7 @@ msgstr ""
 msgid "Paymattic Latest Submissions"
 msgstr ""
 
-#: app/Services/TransStrings.php:87
+#: app/Services/TransStrings.php:89
 msgid "Paymattic Modules"
 msgstr ""
 
@@ -3392,34 +3429,34 @@ msgid ""
 "is installed and activated."
 msgstr ""
 
-#: app/Services/TransStrings.php:445
+#: app/Services/TransStrings.php:447
 msgid ""
 "Paymattic user dashboard is only accessible for Paymattic User roles. You "
 "can manage user capabilities also."
 msgstr ""
 
-#: app/Services/TransStrings.php:441
+#: app/Services/TransStrings.php:443
 msgid "Paymattic User dashboard module"
 msgstr ""
 
-#: app/Services/TransStrings.php:442
+#: app/Services/TransStrings.php:444
 msgid ""
 "Paymattic User dashboard module is not enabled. You can enable it from here."
 msgstr ""
 
-#: app/Services/TransStrings.php:472
+#: app/Services/TransStrings.php:474
 msgid "Paymattic User Dashboard Permissions"
 msgstr ""
 
-#: app/Services/TransStrings.php:444
+#: app/Services/TransStrings.php:446
 msgid "Paymattic User Permission"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:584
+#: app/Hooks/Handlers/AdminMenuHandler.php:577
 msgid "Paymattic User Profile"
 msgstr ""
 
-#: app/Services/TransStrings.php:455
+#: app/Services/TransStrings.php:457
 msgid "Paymattic will display the donation leaderboard unless it is disabled."
 msgstr ""
 
@@ -3429,11 +3466,11 @@ msgid "Payment Amount can not be 0"
 msgstr ""
 
 #: app/Modules/FormComponents/PaymentItemComponent.php:156
-#: app/Modules/FormComponents/DonationComponent.php:177
+#: app/Modules/FormComponents/DonationComponent.php:178
 msgid "Payment amount is required for item:"
 msgstr ""
 
-#: app/Services/TransStrings.php:285
+#: app/Services/TransStrings.php:287
 msgid "Payment Analytics"
 msgstr ""
 
@@ -3454,18 +3491,18 @@ msgstr ""
 msgid "Payment Details"
 msgstr ""
 
-#: app/Services/TransStrings.php:467
+#: app/Services/TransStrings.php:469
 msgid "Payment Expiration Time (In Minutes or Days)"
 msgstr ""
 
 #: database/Migrations/Pages.php:23
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:843
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:873
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:844
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:874
 msgid "Payment Failed"
 msgstr ""
 
 #. %s: failure reason message
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:971
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:1038
 #, php-format
 msgid "Payment Failed in Stripe. Reason: %s"
 msgstr ""
@@ -3486,16 +3523,16 @@ msgstr ""
 msgid "Payment Gateway"
 msgstr ""
 
-#: app/Services/TransStrings.php:226
-#: app/Hooks/Handlers/AdminMenuHandler.php:127
+#: app/Services/TransStrings.php:228
+#: app/Hooks/Handlers/AdminMenuHandler.php:120
 msgid "Payment Gateways"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:871
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:872
 msgid "Payment has been failed"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:832
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:833
 msgid "Payment has been successfully completed"
 msgstr ""
 
@@ -3506,7 +3543,7 @@ msgid ""
 msgstr ""
 
 #. %s: The customer payment method.
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:556
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:557
 #, php-format
 msgid ""
 "Payment is authorized. need to capture it before the expiration, payment "
@@ -3529,17 +3566,17 @@ msgstr ""
 msgid "Payment Items"
 msgstr ""
 
-#: app/Models/Form.php:713 app/Services/TransStrings.php:76
+#: app/Models/Form.php:713 app/Services/TransStrings.php:78
 #: app/Modules/Builder/SubscriptionEntries.php:70
 #: app/Views/user/SubmissionTable.php:14
 msgid "Payment Method"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:346
+#: app/Http/Controllers/SubmissionController.php:347
 msgid "Payment method not supported"
 msgstr ""
 
-#: app/Services/TransStrings.php:305
+#: app/Services/TransStrings.php:307
 msgid "Payment method settings"
 msgstr ""
 
@@ -3552,11 +3589,11 @@ msgstr ""
 msgid "Payment Mode"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:838
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:839
 msgid "Payment Processing"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:420
+#: app/Hooks/Handlers/SubmissionHandler.php:440
 msgid "Payment processing is currently unavailable. Please try again later."
 msgstr ""
 
@@ -3565,40 +3602,40 @@ msgid "Payment Receipt"
 msgstr ""
 
 #. 1: Currency symbol, 2: Refunded amount.
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1227
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1251
 #, php-format
 msgid "Payment Refunded by Admin. Refunded: %1$s %2$s"
 msgstr ""
 
 #. %s: refunded amount
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:753
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:820
 #, php-format
 msgid "Payment Refunded By Stripe. Refunded: %s"
 msgstr ""
 
 #. 1: currency symbol, 2: refunded amount
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:404
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:406
 #, php-format
 msgid "Payment Refunded via Admin/Stripe. Refunded: %1$s %2$s"
 msgstr ""
 
-#: app/Services/TransStrings.php:129
+#: app/Services/TransStrings.php:131
 msgid "Payment Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:74
+#: app/Services/TransStrings.php:76
 msgid "Payment Status"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1157
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1159
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:346
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1181
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1183
 #: app/Modules/PaymentMethods/Stripe/StripeListener.php:348
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:350
 msgid "Payment status changed from authorized to paid"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1161
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:350
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1185
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:352
 msgid "Payment status changed from authorized to refunded"
 msgstr ""
 
@@ -3606,7 +3643,7 @@ msgstr ""
 msgid "Payment status changed from pending to paid"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:307
+#: app/Http/Controllers/SubmissionController.php:308
 msgid "Payment status successfully changed"
 msgstr ""
 
@@ -3615,11 +3652,11 @@ msgid "Payment Status:"
 msgstr ""
 
 #: app/Modules/Exterior/FramelessProcessor.php:50
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:834
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:835
 msgid "Payment Success"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:1021
+#: app/Hooks/Handlers/SubmissionHandler.php:1121
 msgid "Payment success with 100% discount and the status updated Paid"
 msgstr ""
 
@@ -3631,7 +3668,7 @@ msgstr ""
 msgid "Payment target amount reached, Please check back later."
 msgstr ""
 
-#: app/Models/Form.php:737 app/Services/TransStrings.php:75
+#: app/Models/Form.php:737 app/Services/TransStrings.php:77
 msgid "Payment Total"
 msgstr ""
 
@@ -3647,11 +3684,11 @@ msgstr ""
 msgid "PayPal"
 msgstr ""
 
-#: app/Services/TransStrings.php:227
+#: app/Services/TransStrings.php:229
 msgid "PayPal Account"
 msgstr ""
 
-#: app/Services/TransStrings.php:178
+#: app/Services/TransStrings.php:180
 msgid "PayPal Settings"
 msgstr ""
 
@@ -3670,7 +3707,7 @@ msgstr ""
 msgid "PDF Downloads"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:279
+#: app/Hooks/Handlers/AdminMenuHandler.php:272
 #: app/Modules/PDF/Manager/WPPayFormPdfBuilder.php:94
 msgid "PDF Settings"
 msgstr ""
@@ -3687,7 +3724,7 @@ msgstr ""
 msgid "Permission denied."
 msgstr ""
 
-#: app/Services/TransStrings.php:271
+#: app/Services/TransStrings.php:273
 msgid "Permission Settings"
 msgstr ""
 
@@ -3731,15 +3768,15 @@ msgstr ""
 msgid "Please add at least one input element"
 msgstr ""
 
-#: app/Services/TransStrings.php:210
+#: app/Services/TransStrings.php:212
 msgid "Please don't include"
 msgstr ""
 
-#: app/Services/TransStrings.php:258
+#: app/Services/TransStrings.php:260
 msgid "Please generate API key and API secret using Cloudflare Turnstile"
 msgstr ""
 
-#: app/Services/TransStrings.php:460
+#: app/Services/TransStrings.php:462
 msgid "Please input the initial raised amount"
 msgstr ""
 
@@ -3749,7 +3786,7 @@ msgid ""
 "anonymous and we only use this feedback to improve Paymattic."
 msgstr ""
 
-#: app/Services/TransStrings.php:135
+#: app/Services/TransStrings.php:137
 msgid "Please Map meta Data for Stripe"
 msgstr ""
 
@@ -3781,7 +3818,7 @@ msgstr ""
 msgid "Please Select a payment mode."
 msgstr ""
 
-#: app/Services/TransStrings.php:428
+#: app/Services/TransStrings.php:430
 msgid "Please select appropriate reCAPTCHA version when creating the API key"
 msgstr ""
 
@@ -3789,15 +3826,15 @@ msgstr ""
 msgid "Please select at least one reason for deactivating the plugin."
 msgstr ""
 
-#: app/Services/TransStrings.php:342
+#: app/Services/TransStrings.php:344
 msgid "Please select number of donor per page"
 msgstr ""
 
-#: app/Services/TransStrings.php:459
+#: app/Services/TransStrings.php:461
 msgid "Please select page"
 msgstr ""
 
-#: app/Services/TransStrings.php:423
+#: app/Services/TransStrings.php:425
 msgid "Please select the appropriate mode"
 msgstr ""
 
@@ -3809,11 +3846,11 @@ msgstr ""
 msgid "Please validate your Turnstile siteKey first and then hit save."
 msgstr ""
 
-#: app/Modules/Builder/Render.php:559
+#: app/Modules/Builder/Render.php:564
 msgid "Please verify cloudflare turnstile first"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:558
+#: app/Modules/Builder/Render.php:563
 msgid "Please verify reCAPTCHA first"
 msgstr ""
 
@@ -3821,16 +3858,16 @@ msgstr ""
 msgid "Please Wait..."
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:185
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:186
 msgid ""
 "Please wait... You are redirecting to Secure Payment page powered by Stripe"
 msgstr ""
 
-#: app/Models/Form.php:385 app/Modules/Builder/Render.php:345
+#: app/Models/Form.php:385 app/Modules/Builder/Render.php:350
 msgid "Please Wait…"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:553
+#: app/Modules/Builder/Render.php:558
 msgid "PM"
 msgstr ""
 
@@ -3870,11 +3907,11 @@ msgstr ""
 msgid "Post URL"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:561
+#: app/Modules/FormComponents/DonationComponent.php:572
 msgid "Postcode"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:731
+#: app/Modules/FormComponents/DonationComponent.php:742
 msgid "Postcode is required for Gift Aid."
 msgstr ""
 
@@ -3891,7 +3928,7 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:481
+#: app/Modules/Builder/Render.php:486
 msgid "Previous Month"
 msgstr ""
 
@@ -3899,7 +3936,7 @@ msgstr ""
 msgid "Previous page"
 msgstr ""
 
-#: app/Services/TransStrings.php:59 app/Modules/Builder/Render.php:566
+#: app/Services/TransStrings.php:59 app/Modules/Builder/Render.php:571
 #: app/Views/elements/order_items_table.php:22
 msgid "Price"
 msgstr ""
@@ -3917,7 +3954,7 @@ msgstr ""
 msgid "Print / Save as PDF"
 msgstr ""
 
-#: app/Services/TransStrings.php:478
+#: app/Services/TransStrings.php:480
 msgid "Private"
 msgstr ""
 
@@ -3938,11 +3975,11 @@ msgstr ""
 msgid "Product Description"
 msgstr ""
 
-#: app/Services/TransStrings.php:131
+#: app/Services/TransStrings.php:133
 msgid "Products"
 msgstr ""
 
-#: app/Services/TransStrings.php:479
+#: app/Services/TransStrings.php:481
 msgid "Public"
 msgstr ""
 
@@ -3950,7 +3987,7 @@ msgstr ""
 msgid "Puerto Rico"
 msgstr ""
 
-#: app/Services/TransStrings.php:134
+#: app/Services/TransStrings.php:136
 msgid "Push Form Data to Stripe"
 msgstr ""
 
@@ -3958,7 +3995,7 @@ msgstr ""
 msgid "Qatar"
 msgstr ""
 
-#: app/Services/TransStrings.php:57 app/Modules/Builder/Render.php:567
+#: app/Services/TransStrings.php:57 app/Modules/Builder/Render.php:572
 msgid "Qty"
 msgstr ""
 
@@ -3971,12 +4008,12 @@ msgstr ""
 msgid "Quantity must be a valid positive whole number."
 msgstr ""
 
-#: app/Services/TransStrings.php:515
-#: app/Modules/FormComponents/DonationComponent.php:309
+#: app/Services/TransStrings.php:517
+#: app/Modules/FormComponents/DonationComponent.php:310
 msgid "Quarter"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "quarter"
 msgstr ""
 
@@ -3992,7 +4029,7 @@ msgstr ""
 msgid "Radio Input Field"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:393
+#: app/Modules/FormComponents/DonationComponent.php:394
 msgid "Raised"
 msgstr ""
 
@@ -4004,70 +4041,74 @@ msgstr ""
 msgid "Read"
 msgstr ""
 
-#: app/Services/TransStrings.php:242
+#: app/Services/TransStrings.php:244
 msgid "Read more"
 msgstr ""
 
-#: app/Services/TransStrings.php:432
+#: app/Services/TransStrings.php:434
 msgid "Read more about Cloudflare Turnstile."
 msgstr ""
 
-#: app/Services/TransStrings.php:94
+#: app/Services/TransStrings.php:96
 msgid ""
 "reCAPTCHA has not been configured yet! Please configure reCAPTCHA from "
 "Settings -> reCaptcha Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:252
+#: app/Services/TransStrings.php:254
 msgid "reCaptcha Mode"
 msgstr ""
 
-#: app/Services/TransStrings.php:430
+#: app/Services/TransStrings.php:432
 msgid "reCAPTCHA Secret Key"
 msgstr ""
 
-#: app/Services/TransStrings.php:251
+#: app/Services/TransStrings.php:253
 msgid "reCAPTCHA Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:93
+#: app/Services/TransStrings.php:95
 msgid "reCaptcha Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:429
+#: app/Services/TransStrings.php:431
 msgid "reCAPTCHA Site Key"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:612
+#: app/Hooks/Handlers/SubmissionHandler.php:711
 msgid "reCAPTCHA validation failed. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:92
+#: app/Services/TransStrings.php:94
 msgid "Receipt Customization"
 msgstr ""
 
-#: app/Services/TransStrings.php:103
+#: app/Services/TransStrings.php:105
 msgid "Receipt Footer Content"
 msgstr ""
 
-#: app/Services/TransStrings.php:102
+#: app/Services/TransStrings.php:104
 msgid "Receipt Header Content"
 msgstr ""
 
-#: app/Services/TransStrings.php:150
+#: app/Services/TransStrings.php:152
 msgid "Recommended"
 msgstr ""
 
-#: app/Services/TransStrings.php:327
+#: app/Services/TransStrings.php:329
 msgid "Redirect Form to Page"
 msgstr ""
 
-#: app/Services/TransStrings.php:330
+#: app/Services/TransStrings.php:332
 msgid "Redirect Form to URL"
 msgstr ""
 
-#: app/Services/TransStrings.php:329
+#: app/Services/TransStrings.php:331
 msgid "redirected to after they have submitted the form."
+msgstr ""
+
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1273
+msgid "Refund amount must be a whole number for this currency."
 msgstr ""
 
 #: app/Services/GeneralSettings.php:483 app/Views/user/dashboard.php:37
@@ -4082,11 +4123,11 @@ msgstr ""
 msgid "Remove contact on Payment Refund"
 msgstr ""
 
-#: app/Services/TransStrings.php:354
+#: app/Services/TransStrings.php:356
 msgid "Reply To"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:109
+#: app/Hooks/Handlers/AdminMenuHandler.php:102
 #: app/Views/admin/global/global_menu.php:31
 msgid "Reports"
 msgstr ""
@@ -4097,15 +4138,15 @@ msgstr ""
 msgid "Request failed: %s"
 msgstr ""
 
-#: app/Services/TransStrings.php:201
+#: app/Services/TransStrings.php:203
 msgid "Require user to be logged in"
 msgstr ""
 
-#: app/Services/TransStrings.php:128
+#: app/Services/TransStrings.php:130
 msgid "Reset Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:170
+#: app/Services/TransStrings.php:172
 msgid "Retry"
 msgstr ""
 
@@ -4113,11 +4154,11 @@ msgstr ""
 msgid "Reunion"
 msgstr ""
 
-#: app/Services/TransStrings.php:303
+#: app/Services/TransStrings.php:305
 msgid "Revenue breakdown"
 msgstr ""
 
-#: app/Services/TransStrings.php:338
+#: app/Services/TransStrings.php:340
 msgid "Right"
 msgstr ""
 
@@ -4173,7 +4214,7 @@ msgstr ""
 msgid "Saint Vincent and the Grenadines"
 msgstr ""
 
-#: app/Services/TransStrings.php:215
+#: app/Services/TransStrings.php:217
 msgid "Same Page"
 msgstr ""
 
@@ -4185,15 +4226,15 @@ msgstr ""
 msgid "San Marino"
 msgstr ""
 
-#: app/Services/TransStrings.php:155
+#: app/Services/TransStrings.php:157
 msgid "Sandbox mode is on. Payments are simulated and no real money moves."
 msgstr ""
 
-#: app/Modules/Builder/Render.php:530
+#: app/Modules/Builder/Render.php:535
 msgid "Sat"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:521
+#: app/Modules/Builder/Render.php:526
 msgid "Saturday"
 msgstr ""
 
@@ -4201,53 +4242,53 @@ msgstr ""
 msgid "Saudi Arabia"
 msgstr ""
 
-#: app/Services/TransStrings.php:123
+#: app/Services/TransStrings.php:125
 msgid "Save"
 msgstr ""
 
-#: app/Services/TransStrings.php:91
+#: app/Services/TransStrings.php:93
 msgid "Save Confirmation Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:422
+#: app/Services/TransStrings.php:424
 msgid "Save Coupon"
 msgstr ""
 
-#: app/Services/TransStrings.php:205
+#: app/Services/TransStrings.php:207
 msgid "Save CSS and JS"
 msgstr ""
 
-#: app/Services/TransStrings.php:181
+#: app/Services/TransStrings.php:183
 msgid "Save Currency Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:186
+#: app/Services/TransStrings.php:188
 msgid "Save Design Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:95
+#: app/Services/TransStrings.php:97
 msgid "Save reCAPTCHA Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:104
+#: app/Services/TransStrings.php:106
 msgid "Save Receipt Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:203
+#: app/Services/TransStrings.php:205
 #: app/Services/Integrations/GlobalIntegrationManager.php:39
 #: app/Services/Integrations/MailChimp/MailChimpIntegration.php:48
 msgid "Save Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:156
+#: app/Services/TransStrings.php:158
 msgid "Save settings to apply this mode."
 msgstr ""
 
-#: app/Services/TransStrings.php:98
+#: app/Services/TransStrings.php:100
 msgid "Save turnstile Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:130
+#: app/Services/TransStrings.php:132
 msgid "Saving"
 msgstr ""
 
@@ -4261,7 +4302,7 @@ msgstr ""
 msgid "SCA is required for this payment. Requested SCA info from customer"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:549
+#: app/Modules/Builder/Render.php:554
 msgid "Scroll to increment"
 msgstr ""
 
@@ -4278,19 +4319,19 @@ msgstr ""
 msgid "Search Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:260
+#: app/Services/TransStrings.php:262
 msgid "Secret Key"
 msgstr ""
 
-#: app/Services/TransStrings.php:504
+#: app/Services/TransStrings.php:506
 msgid "Section"
 msgstr ""
 
-#: app/Services/TransStrings.php:500
+#: app/Services/TransStrings.php:502
 msgid "Sections"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:46
+#: app/Hooks/Handlers/SubmissionHandler.php:49
 #: app/Modules/PaymentMethods/Stripe/StripeInlineHandler.php:284
 #: app/Modules/PaymentMethods/Stripe/StripeInlineHandler.php:324
 #: app/Modules/PaymentMethods/Stripe/StripeInlineHandler.php:440
@@ -4298,15 +4339,15 @@ msgstr ""
 msgid "Security verification failed. Please refresh and try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:322
+#: app/Services/TransStrings.php:324
 msgid "see on the confirmation page of this form."
 msgstr ""
 
-#: app/Services/TransStrings.php:379
+#: app/Services/TransStrings.php:381
 msgid "See our"
 msgstr ""
 
-#: app/Services/TransStrings.php:401
+#: app/Services/TransStrings.php:403
 msgid "Select"
 msgstr ""
 
@@ -4314,7 +4355,7 @@ msgstr ""
 msgid "Select a Form to insert"
 msgstr ""
 
-#: app/Services/TransStrings.php:374
+#: app/Services/TransStrings.php:376
 msgid "Select Currency"
 msgstr ""
 
@@ -4322,19 +4363,19 @@ msgstr ""
 msgid "Select FluentCRM List"
 msgstr ""
 
-#: app/Services/TransStrings.php:456
+#: app/Services/TransStrings.php:458
 msgid "Select Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:457
+#: app/Services/TransStrings.php:459
 msgid "Select form for which you want to enable donation leaderboard."
 msgstr ""
 
-#: app/Services/TransStrings.php:458
+#: app/Services/TransStrings.php:460
 msgid "Select Form ID"
 msgstr ""
 
-#: app/Services/TransStrings.php:417
+#: app/Services/TransStrings.php:419
 msgid "Select Forms"
 msgstr ""
 
@@ -4342,7 +4383,7 @@ msgstr ""
 msgid "Select from demo"
 msgstr ""
 
-#: app/Services/TransStrings.php:340
+#: app/Services/TransStrings.php:342
 msgid ""
 "Select how you want to show the form labels. To make the form labels as bold "
 "check this option."
@@ -4352,15 +4393,15 @@ msgstr ""
 msgid "Select Input Field"
 msgstr ""
 
-#: app/Services/TransStrings.php:326
+#: app/Services/TransStrings.php:328
 msgid "Select Page"
 msgstr ""
 
-#: app/Services/TransStrings.php:304
+#: app/Services/TransStrings.php:306
 msgid "Select payment method"
 msgstr ""
 
-#: app/Services/TransStrings.php:387
+#: app/Services/TransStrings.php:389
 msgid "Select Stripe Checkout Language"
 msgstr ""
 
@@ -4368,11 +4409,11 @@ msgstr ""
 msgid "Select Tags"
 msgstr ""
 
-#: app/Services/TransStrings.php:324
+#: app/Services/TransStrings.php:326
 msgid "Select the behavior after form submission,"
 msgstr ""
 
-#: app/Services/TransStrings.php:402
+#: app/Services/TransStrings.php:404
 msgid "Select the discount type to apply for this discount."
 msgstr ""
 
@@ -4380,11 +4421,11 @@ msgstr ""
 msgid "Select the FluentCRM List you would like to add your contacts to."
 msgstr ""
 
-#: app/Services/TransStrings.php:265
+#: app/Services/TransStrings.php:267
 msgid "Select the form to export"
 msgstr ""
 
-#: app/Services/TransStrings.php:328
+#: app/Services/TransStrings.php:330
 msgid "Select the page you would like the user to be"
 msgstr ""
 
@@ -4401,11 +4442,11 @@ msgid "Selected integration feed successfully deleted"
 msgstr ""
 
 #: app/Http/Controllers/FormsController.php:55
-#: app/Http/Controllers/SubmissionController.php:322
+#: app/Http/Controllers/SubmissionController.php:323
 msgid "Selected submission successfully deleted"
 msgstr ""
 
-#: app/Services/TransStrings.php:315
+#: app/Services/TransStrings.php:317
 msgid ""
 "Send automatic email when your customers submit the form. You can send email "
 "to your customers as well as to yourself."
@@ -4415,7 +4456,7 @@ msgstr ""
 msgid "Send Form input data to stripe metadata"
 msgstr ""
 
-#: app/Services/TransStrings.php:118
+#: app/Services/TransStrings.php:120
 msgid "Sending Action"
 msgstr ""
 
@@ -4423,11 +4464,11 @@ msgstr ""
 msgid "Senegal"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:493
+#: app/Modules/Builder/Render.php:498
 msgid "Sep"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:507
+#: app/Modules/Builder/Render.php:512
 msgid "September"
 msgstr ""
 
@@ -4443,19 +4484,19 @@ msgstr ""
 msgid "Server Timezone"
 msgstr ""
 
-#: app/Services/TransStrings.php:476
+#: app/Services/TransStrings.php:478
 msgid ""
 "Set a default user role for new registrations and update existing roles, "
 "excluding Admin and Paymattic User"
 msgstr ""
 
-#: app/Services/TransStrings.php:468
+#: app/Services/TransStrings.php:470
 msgid ""
 "Set a time limit for pending payments. If not completed, the payment fails. "
 "(3 to 40 minutes or 1 to 30 days)"
 msgstr ""
 
-#: app/Services/TransStrings.php:382
+#: app/Services/TransStrings.php:384
 msgid "Set an Caching Interval for updating the currency rates."
 msgstr ""
 
@@ -4479,12 +4520,12 @@ msgstr ""
 msgid "Set Tag"
 msgstr ""
 
-#: app/Services/TransStrings.php:365
+#: app/Services/TransStrings.php:367
 msgid "Setting up a Form in a minute and accept payments"
 msgstr ""
 
-#: app/Services/TransStrings.php:17 app/Hooks/Handlers/AdminMenuHandler.php:134
-#: app/Hooks/Handlers/AdminMenuHandler.php:135
+#: app/Services/TransStrings.php:17 app/Hooks/Handlers/AdminMenuHandler.php:127
+#: app/Hooks/Handlers/AdminMenuHandler.php:128
 #: app/Views/admin/global/global_menu.php:41
 msgid "Settings"
 msgstr ""
@@ -4511,11 +4552,11 @@ msgstr ""
 msgid "ShortCode"
 msgstr ""
 
-#: app/Services/TransStrings.php:105
+#: app/Services/TransStrings.php:107
 msgid "Show Order Item details in the receipt (if any)"
 msgstr ""
 
-#: app/Services/TransStrings.php:106
+#: app/Services/TransStrings.php:108
 msgid "Show Submission info in the receipt"
 msgstr ""
 
@@ -4523,7 +4564,7 @@ msgstr ""
 msgid "Sierra Leone"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:1057
+#: app/Hooks/Handlers/SubmissionHandler.php:1157
 msgid ""
 "Signup fee and trial days together are only supported with Stripe payment "
 "method. Please select Stripe as your payment method or remove either signup "
@@ -4554,7 +4595,7 @@ msgstr ""
 msgid "Site Homepage"
 msgstr ""
 
-#: app/Services/TransStrings.php:259
+#: app/Services/TransStrings.php:261
 msgid "Site Key"
 msgstr ""
 
@@ -4602,7 +4643,7 @@ msgstr ""
 msgid "Somalia"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:560
+#: app/Modules/Builder/Render.php:565
 msgid "Something is wrong when submitting the form"
 msgstr ""
 
@@ -4610,7 +4651,7 @@ msgstr ""
 msgid "Something is wrong when uploading the file"
 msgstr ""
 
-#: app/Services/TransStrings.php:496
+#: app/Services/TransStrings.php:498
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -4620,8 +4661,8 @@ msgid ""
 "receipt page after sometime."
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:803
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:867
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:804
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:868
 msgid "Sorry! no associate submission found"
 msgstr ""
 
@@ -4653,7 +4694,7 @@ msgid ""
 "Paymattic pro installed"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:222
+#: app/Http/Controllers/SubmissionController.php:223
 msgid "Sorry, No Submission found"
 msgstr ""
 
@@ -4676,7 +4717,7 @@ msgstr ""
 msgid "Sorry, You can not cancel this subscription"
 msgstr ""
 
-#: app/Services/AccessControl.php:377
+#: app/Services/AccessControl.php:406
 #: app/Http/Controllers/GlobalSettingsController.php:117
 #: app/Http/Controllers/GlobalSettingsController.php:216
 msgid ""
@@ -4688,7 +4729,11 @@ msgstr ""
 msgid "Sorry, You do not have permission to cancel this subscription."
 msgstr ""
 
-#: app/Services/AccessControl.php:90
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1107
+msgid "Sorry, you do not have permission to capture this payment."
+msgstr ""
+
+#: app/Services/AccessControl.php:119
 msgid "Sorry, You do not have permission to do this action: "
 msgstr ""
 
@@ -4728,15 +4773,15 @@ msgstr ""
 msgid "Sri Lanka"
 msgstr ""
 
-#: app/Services/TransStrings.php:411
+#: app/Services/TransStrings.php:413
 msgid "Start Date"
 msgstr ""
 
-#: app/Services/TransStrings.php:412
+#: app/Services/TransStrings.php:414
 msgid "Start date (yyyy-mm-dd) or leave blank if none."
 msgstr ""
 
-#: app/Services/TransStrings.php:116
+#: app/Services/TransStrings.php:118
 #: app/Modules/Builder/SubscriptionEntries.php:69
 #: app/Views/user/dashboard.php:218 app/Views/user/dashboard.php:400
 #: app/Views/user/SubmissionTable.php:13
@@ -4745,11 +4790,11 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: app/Services/TransStrings.php:139
+#: app/Services/TransStrings.php:141
 msgid "Stripe Account"
 msgstr ""
 
-#: app/Services/TransStrings.php:174
+#: app/Services/TransStrings.php:176
 msgid ""
 "Stripe account connected and its webhook was created. Keep any webhook you "
 "added for this site by hand: the Connect webhook does not send every event "
@@ -4757,7 +4802,7 @@ msgid ""
 "URL."
 msgstr ""
 
-#: app/Services/TransStrings.php:165
+#: app/Services/TransStrings.php:167
 msgid "Stripe account connected."
 msgstr ""
 
@@ -4765,12 +4810,22 @@ msgstr ""
 msgid "Stripe account has been disconnected."
 msgstr ""
 
-#: app/Services/TransStrings.php:230
+#: app/Services/TransStrings.php:232
 msgid "Stripe Checkout Locale"
 msgstr ""
 
-#: app/Services/TransStrings.php:148
+#: app/Services/TransStrings.php:150
 msgid "Stripe Connect"
+msgstr ""
+
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1083
+msgid "Stripe could not capture this payment."
+msgstr ""
+
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1090
+msgid ""
+"Stripe did not confirm the capture. Please check this payment in your Stripe "
+"dashboard."
 msgstr ""
 
 #: app/Modules/PaymentMethods/Stripe/StripeHandler.php:106
@@ -4786,11 +4841,11 @@ msgid ""
 "the issue"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:563
+#: app/Modules/Builder/Render.php:568
 msgid "Stripe error, Check Stripe setup"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:271
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:272
 msgid ""
 "Stripe hosted checkout doesn't support multiple plans with different billing "
 "intervals"
@@ -4802,7 +4857,7 @@ msgstr ""
 msgid "Stripe is not connected in %s mode."
 msgstr ""
 
-#: app/Services/TransStrings.php:136
+#: app/Services/TransStrings.php:138
 #: app/Modules/PaymentMethods/Stripe/Stripe.php:607
 msgid "Stripe Meta Data"
 msgstr ""
@@ -4811,7 +4866,7 @@ msgstr ""
 msgid "Stripe One time payment has marked as paid."
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1009
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1010
 msgid "Stripe recurring payments synced from upstream"
 msgstr ""
 
@@ -4820,16 +4875,16 @@ msgstr ""
 msgid "Stripe recurring subscription successfully initiated"
 msgstr ""
 
-#: app/Services/TransStrings.php:167
+#: app/Services/TransStrings.php:169
 msgid "Stripe returned an account for the wrong mode. Please try again."
 msgstr ""
 
-#: app/Services/TransStrings.php:133
+#: app/Services/TransStrings.php:135
 msgid "Stripe Settings"
 msgstr ""
 
 #. %s: Stripe subscription ID
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:689
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:690
 #, php-format
 msgid ""
 "Stripe subscription %s could not be cancelled. Cancel it in the Stripe "
@@ -4851,11 +4906,11 @@ msgid ""
 "authentication."
 msgstr ""
 
-#: app/Services/TransStrings.php:505
+#: app/Services/TransStrings.php:507
 msgid "Student"
 msgstr ""
 
-#: app/Services/TransStrings.php:501
+#: app/Services/TransStrings.php:503
 msgid "Students"
 msgstr ""
 
@@ -4868,11 +4923,11 @@ msgstr ""
 msgid "Sub-Total"
 msgstr ""
 
-#: app/Services/TransStrings.php:117
+#: app/Services/TransStrings.php:119
 msgid "Subject"
 msgstr ""
 
-#: app/Services/TransStrings.php:239
+#: app/Services/TransStrings.php:241
 msgid "Submission Abandoned After"
 msgstr ""
 
@@ -4899,11 +4954,11 @@ msgstr ""
 #: app/Services/GiftAidDeclarationHtml.php:85
 #: app/Services/GiftAidDeclarationPdf.php:258
 #: app/Http/Controllers/SubmissionController.php:66
-#: app/Http/Controllers/SubmissionController.php:239
-#: app/Http/Controllers/SubmissionController.php:362
-#: app/Http/Controllers/SubmissionController.php:407
-#: app/Http/Controllers/SubmissionController.php:467
-#: app/Http/Controllers/SubmissionController.php:512
+#: app/Http/Controllers/SubmissionController.php:240
+#: app/Http/Controllers/SubmissionController.php:363
+#: app/Http/Controllers/SubmissionController.php:408
+#: app/Http/Controllers/SubmissionController.php:468
+#: app/Http/Controllers/SubmissionController.php:513
 #: app/Modules/PDF/Manager/WPPayFormPdfBuilder.php:1111
 #: app/Modules/PDF/Templates/GiftAidDeclarationTemplate.php:49
 msgid "Submission not found."
@@ -4925,23 +4980,23 @@ msgstr ""
 msgid "Submissions pagination"
 msgstr ""
 
-#: app/Models/Form.php:384 app/Modules/Builder/Render.php:349
+#: app/Models/Form.php:384 app/Modules/Builder/Render.php:354
 msgid "Submit"
 msgstr ""
 
-#: app/Services/TransStrings.php:191
+#: app/Services/TransStrings.php:193
 msgid "Submit Button Position"
 msgstr ""
 
-#: app/Services/TransStrings.php:308
+#: app/Services/TransStrings.php:310
 msgid "Submit Button Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:318
+#: app/Services/TransStrings.php:320
 msgid "Submit Note"
 msgstr ""
 
-#: app/Services/TransStrings.php:78
+#: app/Services/TransStrings.php:80
 msgid "Submitted At"
 msgstr ""
 
@@ -4949,7 +5004,7 @@ msgstr ""
 msgid "Subscription"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:752
+#: app/Hooks/Handlers/SubmissionHandler.php:851
 msgid "Subscription amount must be a valid number"
 msgstr ""
 
@@ -4992,7 +5047,7 @@ msgstr ""
 msgid "Subscription Proration"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:637
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:638
 msgid "Subscription renewal payment failed."
 msgstr ""
 
@@ -5000,7 +5055,7 @@ msgstr ""
 msgid "Subscription status changed to : "
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:1031
+#: app/Hooks/Handlers/SubmissionHandler.php:1131
 msgid "Subscription status updated to active with 100% discount"
 msgstr ""
 
@@ -5022,7 +5077,7 @@ msgstr ""
 msgid "Successfully installed %s"
 msgstr ""
 
-#: app/Services/AccessControl.php:374
+#: app/Services/AccessControl.php:403
 msgid "Successfully updated the role(s)."
 msgstr ""
 
@@ -5030,11 +5085,11 @@ msgstr ""
 msgid "Sudan"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:524
+#: app/Modules/Builder/Render.php:529
 msgid "Sun"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:515
+#: app/Modules/Builder/Render.php:520
 msgid "Sunday"
 msgstr ""
 
@@ -5042,7 +5097,7 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:168
+#: app/Hooks/Handlers/AdminMenuHandler.php:161
 msgid "Support & Debug"
 msgstr ""
 
@@ -5106,17 +5161,23 @@ msgstr ""
 msgid "Tax"
 msgstr ""
 
+#: app/Services/TransStrings.php:526
+msgid ""
+"Tax and coupon fields are no longer supported in calculations. They count as "
+"0, so the total can be wrong or 0. Please remove them from the expression:"
+msgstr ""
+
 #: app/Views/elements/order_items_table.php:30
 msgid "Tax Total"
 msgstr ""
 
-#: app/Services/TransStrings.php:163
+#: app/Services/TransStrings.php:165
 #: app/Modules/PaymentMethods/Offline/OfflineSettings.php:32
 #: app/Modules/PaymentMethods/Stripe/Stripe.php:570
 msgid "Test Mode"
 msgstr ""
 
-#: app/Services/TransStrings.php:154
+#: app/Services/TransStrings.php:156
 msgid "Test mode is on. Payments are simulated and no real money moves."
 msgstr ""
 
@@ -5141,7 +5202,7 @@ msgstr ""
 msgid "Thailand"
 msgstr ""
 
-#: app/Services/TransStrings.php:362
+#: app/Services/TransStrings.php:364
 msgid ""
 "Thank you for installing Paymattic – Simplifying WordPress Payments and "
 "Donations."
@@ -5151,7 +5212,7 @@ msgstr ""
 msgid "Thanks for your order. Here are the details of your order:"
 msgstr ""
 
-#: app/Services/TransStrings.php:190
+#: app/Services/TransStrings.php:192
 msgid "The asterisk marker position for the required elements"
 msgstr ""
 
@@ -5169,19 +5230,19 @@ msgid ""
 "any data from these addons before deactivating GiveWP."
 msgstr ""
 
-#: app/Services/TransStrings.php:213
+#: app/Services/TransStrings.php:215
 msgid "The Following JavaScrip variables are available that you can use"
 msgstr ""
 
-#: app/Services/TransStrings.php:214
+#: app/Services/TransStrings.php:216
 msgid "The Javascript DOM object of the Form"
 msgstr ""
 
-#: app/Services/TransStrings.php:397
+#: app/Services/TransStrings.php:399
 msgid "The name of this discount"
 msgstr ""
 
-#: app/Services/TransStrings.php:447
+#: app/Services/TransStrings.php:449
 msgid ""
 "The Paymattic Dashboard Page is the default, however you may change it by "
 "using [wppayform_dashboard] this Shortcode"
@@ -5191,19 +5252,26 @@ msgstr ""
 msgid "The plugin broke my site"
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:247
+#: app/Hooks/Handlers/SubmissionHandler.php:99
+#: app/Hooks/Handlers/SubmissionHandler.php:571
+msgid ""
+"The selected currency is no longer available. Please reload the page and try "
+"again."
+msgstr ""
+
+#: app/Http/Controllers/SubmissionController.php:248
 msgid "The submission have the same status"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:790
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:857
 msgid "The Subscription Has been cancelled"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1052
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:1053
 msgid "The subscription has been cancelled"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeListener.php:560
+#: app/Modules/PaymentMethods/Stripe/StripeListener.php:561
 msgid "The Subscription Term Period has been completed"
 msgstr ""
 
@@ -5228,15 +5296,15 @@ msgstr ""
 msgid "There was a problem connecting to the Stripe API endpoint."
 msgstr ""
 
-#: app/Services/TransStrings.php:373
+#: app/Services/TransStrings.php:375
 msgid "These currency settings apply exclusively to forms."
 msgstr ""
 
-#: app/Services/TransStrings.php:333
+#: app/Services/TransStrings.php:335
 msgid "they have submitted the form."
 msgstr ""
 
-#: app/Services/TransStrings.php:107
+#: app/Services/TransStrings.php:109
 msgid "This content will show wherever you use the shortcode:"
 msgstr ""
 
@@ -5249,18 +5317,18 @@ msgstr ""
 msgid "This download link has expired"
 msgstr ""
 
-#: app/Services/TransStrings.php:120
+#: app/Services/TransStrings.php:122
 msgid "this email setup will be deleted."
 msgstr ""
 
-#: app/Services/TransStrings.php:175
+#: app/Services/TransStrings.php:177
 msgid ""
 "This is a different Stripe account than before. Payments and subscriptions "
 "made with the previous account cannot be refunded or managed here. To manage "
 "them, disconnect and connect the previous account again."
 msgstr ""
 
-#: app/Services/TransStrings.php:372
+#: app/Services/TransStrings.php:374
 msgid ""
 "This is the global currency setting, which can be overridden by individual "
 "form currencies."
@@ -5272,7 +5340,7 @@ msgid ""
 "under Connected apps in your Stripe Dashboard settings."
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:696
+#: app/Hooks/Handlers/SubmissionHandler.php:795
 msgid "this payment item"
 msgstr ""
 
@@ -5284,11 +5352,11 @@ msgstr ""
 msgid "This will also cancel the subscription in your"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:528
+#: app/Modules/Builder/Render.php:533
 msgid "Thu"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:519
+#: app/Modules/Builder/Render.php:524
 msgid "Thursday"
 msgstr ""
 
@@ -5320,25 +5388,25 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: app/Services/TransStrings.php:217
+#: app/Services/TransStrings.php:219
 msgid "To a Custom URL"
 msgstr ""
 
-#: app/Services/TransStrings.php:216
+#: app/Services/TransStrings.php:218
 msgid "To a Page"
 msgstr ""
 
-#: app/Services/TransStrings.php:351
+#: app/Services/TransStrings.php:353
 msgid ""
 "To disable fundraising progress stats, turn off \"Statistic and Progress "
 "Bar\" in the Donation Progress settings."
 msgstr ""
 
-#: app/Services/TransStrings.php:300
+#: app/Services/TransStrings.php:302
 msgid "to get a license key from your purchase"
 msgstr ""
 
-#: app/Services/TransStrings.php:465
+#: app/Services/TransStrings.php:467
 msgid "To view detailed fundraising progress:"
 msgstr ""
 
@@ -5362,11 +5430,11 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#: app/Services/TransStrings.php:261
+#: app/Services/TransStrings.php:263
 msgid "Tools"
 msgstr ""
 
-#: app/Services/TransStrings.php:290
+#: app/Services/TransStrings.php:292
 msgid "Top Customers"
 msgstr ""
 
@@ -5376,17 +5444,17 @@ msgstr ""
 msgid "Top Donor"
 msgstr ""
 
-#: app/Services/TransStrings.php:462
+#: app/Services/TransStrings.php:464
 msgid "Top Donor first"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:569
+#: app/Modules/Builder/Render.php:574
 #: app/Views/elements/order_items_table.php:170
 #: app/Views/elements/user_submissions_table.php:8
 msgid "Total"
 msgstr ""
 
-#: app/Services/TransStrings.php:288
+#: app/Services/TransStrings.php:290
 msgid "Total Customers"
 msgstr ""
 
@@ -5403,7 +5471,7 @@ msgstr ""
 msgid "Total Raised Amount"
 msgstr ""
 
-#: app/Services/TransStrings.php:286
+#: app/Services/TransStrings.php:288
 msgid "Total revenue"
 msgstr ""
 
@@ -5419,7 +5487,7 @@ msgstr ""
 msgid "Total:"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:557
+#: app/Modules/FormComponents/DonationComponent.php:568
 msgid "Town or city"
 msgstr ""
 
@@ -5435,11 +5503,11 @@ msgstr ""
 msgid "Trinidad and Tobago"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:526
+#: app/Modules/Builder/Render.php:531
 msgid "Tue"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:517
+#: app/Modules/Builder/Render.php:522
 msgid "Tuesday"
 msgstr ""
 
@@ -5459,25 +5527,25 @@ msgstr ""
 msgid "Turks and Caicos Islands"
 msgstr ""
 
-#: app/Services/TransStrings.php:97
+#: app/Services/TransStrings.php:99
 msgid ""
 "Turnstile has not been configured yet! Please configure turnstile from "
 "Settings -> turnstile Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:436
+#: app/Services/TransStrings.php:438
 msgid "Turnstile is a free service."
 msgstr ""
 
-#: app/Services/TransStrings.php:437
+#: app/Services/TransStrings.php:439
 msgid "Turnstile Secret Key"
 msgstr ""
 
-#: app/Services/TransStrings.php:96
+#: app/Services/TransStrings.php:98
 msgid "Turnstile Settings"
 msgstr ""
 
-#: app/Services/TransStrings.php:433
+#: app/Services/TransStrings.php:435
 msgid "Turnstile Site Key"
 msgstr ""
 
@@ -5493,7 +5561,7 @@ msgstr ""
 msgid "Ukraine"
 msgstr ""
 
-#: app/Services/TransStrings.php:341
+#: app/Services/TransStrings.php:343
 msgid "uncheck this, if you want to use default theme styles!"
 msgstr ""
 
@@ -5521,7 +5589,7 @@ msgstr ""
 msgid "United States (US) Virgin Islands"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:720
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:721
 msgid "Unknown error"
 msgstr ""
 
@@ -5549,7 +5617,7 @@ msgstr ""
 msgid "Until cancelled"
 msgstr ""
 
-#: app/Services/TransStrings.php:314 app/Views/user/dashboard.php:674
+#: app/Services/TransStrings.php:316 app/Views/user/dashboard.php:674
 msgid "Update"
 msgstr ""
 
@@ -5565,11 +5633,11 @@ msgstr ""
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: app/Services/TransStrings.php:317
+#: app/Services/TransStrings.php:319
 msgid "Upgrade To Pro version"
 msgstr ""
 
-#: app/Services/TransStrings.php:268
+#: app/Services/TransStrings.php:270
 msgid "Upload .json file"
 msgstr ""
 
@@ -5581,29 +5649,29 @@ msgstr ""
 msgid "Uruguay"
 msgstr ""
 
-#: app/Services/TransStrings.php:410
+#: app/Services/TransStrings.php:412
 msgid "Usage limit per user (0 for unlimited)."
 msgstr ""
 
-#: app/Services/TransStrings.php:409
+#: app/Services/TransStrings.php:411
 msgid "Use limit"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:431
+#: app/Hooks/Handlers/SubmissionHandler.php:451
 msgid ""
 "Use the wppayform/payment_handle_after_hundred_percent_discount action "
 "instead."
 msgstr ""
 
-#: app/Services/TransStrings.php:452
+#: app/Services/TransStrings.php:454
 msgid "Use this shortcode to configure donation leaderboard"
 msgstr ""
 
-#: app/Services/TransStrings.php:241
+#: app/Services/TransStrings.php:243
 msgid "Use this shortcode to configure donation leaderboard."
 msgstr ""
 
-#: app/Services/TransStrings.php:446
+#: app/Services/TransStrings.php:448
 msgid "User Dashboard Page"
 msgstr ""
 
@@ -5647,7 +5715,7 @@ msgstr ""
 msgid "User URL"
 msgstr ""
 
-#: app/Services/TransStrings.php:171
+#: app/Services/TransStrings.php:173
 msgid "Using SEPA Direct Debit? Update your Stripe webhook."
 msgstr ""
 
@@ -5667,15 +5735,15 @@ msgstr ""
 msgid "Validation failed when saving the form"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:251
+#: app/Hooks/Handlers/SubmissionHandler.php:278
 msgid "Validation failed, because selected payment method could not be found"
 msgstr ""
 
-#: app/Hooks/Handlers/SubmissionHandler.php:264
+#: app/Hooks/Handlers/SubmissionHandler.php:291
 msgid "Validation failed, Please fill up card details"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:562
+#: app/Modules/Builder/Render.php:567
 msgid "Validation failed, please fill-up required fields"
 msgstr ""
 
@@ -5711,23 +5779,23 @@ msgstr ""
 msgid "Vietnamese Dong"
 msgstr ""
 
-#: app/Services/TransStrings.php:368
+#: app/Services/TransStrings.php:370
 msgid "View"
 msgstr ""
 
-#: app/Services/TransStrings.php:363
+#: app/Services/TransStrings.php:365
 msgid "View Available Demos"
 msgstr ""
 
-#: app/Services/TransStrings.php:364
+#: app/Services/TransStrings.php:366
 msgid "View Available Documentation"
 msgstr ""
 
-#: app/Services/TransStrings.php:307
+#: app/Services/TransStrings.php:309
 msgid "View Detail"
 msgstr ""
 
-#: app/Services/TransStrings.php:366
+#: app/Services/TransStrings.php:368
 msgid "View Documentations"
 msgstr ""
 
@@ -5739,7 +5807,7 @@ msgstr ""
 msgid "View Receipt"
 msgstr ""
 
-#: app/Services/TransStrings.php:480
+#: app/Services/TransStrings.php:482
 msgid "View Space"
 msgstr ""
 
@@ -5747,7 +5815,7 @@ msgstr ""
 msgid "View Subscription Details"
 msgstr ""
 
-#: app/Services/TransStrings.php:243
+#: app/Services/TransStrings.php:245
 msgid "Visibility Of Donation Leaderboard"
 msgstr ""
 
@@ -5755,7 +5823,7 @@ msgstr ""
 msgid "Wallis and Futuna"
 msgstr ""
 
-#: app/Services/TransStrings.php:158
+#: app/Services/TransStrings.php:160
 msgid "Warning"
 msgstr ""
 
@@ -5774,20 +5842,20 @@ msgstr ""
 msgid "Webhook URL"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:527
+#: app/Modules/Builder/Render.php:532
 msgid "Wed"
 msgstr ""
 
-#: app/Modules/Builder/Render.php:518
+#: app/Modules/Builder/Render.php:523
 msgid "Wednesday"
 msgstr ""
 
-#: app/Services/TransStrings.php:512
-#: app/Modules/FormComponents/DonationComponent.php:306
+#: app/Services/TransStrings.php:514
+#: app/Modules/FormComponents/DonationComponent.php:307
 msgid "Week"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "week"
 msgstr ""
 
@@ -5795,11 +5863,11 @@ msgstr ""
 msgid "Weekly interval count can not be more than 156"
 msgstr ""
 
-#: app/Services/TransStrings.php:289
+#: app/Services/TransStrings.php:291
 msgid "Weekly Revenue"
 msgstr ""
 
-#: app/Services/TransStrings.php:361
+#: app/Services/TransStrings.php:363
 msgid "Welcome to Paymattic"
 msgstr ""
 
@@ -5825,15 +5893,15 @@ msgid ""
 "subscription (e.g. \"12-week plan\") cancels mid-billing-cycle."
 msgstr ""
 
-#: app/Services/TransStrings.php:358
+#: app/Services/TransStrings.php:360
 msgid "When to send this email (Please Select when the email will be sent)"
 msgstr ""
 
-#: app/Services/TransStrings.php:325
+#: app/Services/TransStrings.php:327
 msgid "whether you want to hide or reset the form."
 msgstr ""
 
-#: app/Modules/Builder/Render.php:548
+#: app/Modules/Builder/Render.php:553
 msgid "Wk"
 msgstr ""
 
@@ -5874,13 +5942,13 @@ msgstr ""
 msgid "WPManageNinja LLC"
 msgstr ""
 
-#: app/Services/TransStrings.php:517
-#: app/Modules/FormComponents/DonationComponent.php:311
-#: app/Modules/Builder/Render.php:555
+#: app/Services/TransStrings.php:519
+#: app/Modules/FormComponents/DonationComponent.php:312
+#: app/Modules/Builder/Render.php:560
 msgid "Year"
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:155
+#: app/Modules/FormComponents/DonationComponent.php:156
 msgid "year"
 msgstr ""
 
@@ -5902,11 +5970,11 @@ msgstr ""
 msgid "Yes, cancel this subscription"
 msgstr ""
 
-#: app/Services/TransStrings.php:310
+#: app/Services/TransStrings.php:312
 msgid "You are deleting entry id"
 msgstr ""
 
-#: app/Services/TransStrings.php:371
+#: app/Services/TransStrings.php:373
 msgid "You are deleting form id"
 msgstr ""
 
@@ -5924,17 +5992,17 @@ msgid ""
 "is any fails."
 msgstr ""
 
-#: app/Services/TransStrings.php:264
+#: app/Services/TransStrings.php:266
 msgid ""
 "You can export any form as .json format that you have and then you can "
 "import the form in Paymattic"
 msgstr ""
 
-#: app/Services/TransStrings.php:267
+#: app/Services/TransStrings.php:269
 msgid "You can import any form that is exported from paymattic"
 msgstr ""
 
-#: app/Services/TransStrings.php:492
+#: app/Services/TransStrings.php:494
 msgid "You can update your card"
 msgstr ""
 
@@ -5947,18 +6015,18 @@ msgid ""
 "%s. "
 msgstr ""
 
-#: app/Services/TransStrings.php:207
+#: app/Services/TransStrings.php:209
 msgid ""
 "You can write your custom CSS here for this form. This css will be applied "
 "in this current form only."
 msgstr ""
 
-#: app/Http/Controllers/ReportsController.php:72
+#: app/Http/Controllers/ReportsController.php:119
 msgid "You do not have permission to access this customer."
 msgstr ""
 
-#: app/Http/Controllers/SubmissionController.php:549
-#: app/Http/Controllers/SubmissionController.php:574
+#: app/Http/Controllers/SubmissionController.php:551
+#: app/Http/Controllers/SubmissionController.php:576
 msgid "You do not have permission to access this submission."
 msgstr ""
 
@@ -6000,27 +6068,27 @@ msgstr ""
 msgid "You have not any access for read your entries from the administration"
 msgstr ""
 
-#: app/Services/TransStrings.php:495
+#: app/Services/TransStrings.php:497
 msgid ""
 "You have reached your 24 hours limit for updating card. Please try again "
 "tomorrow."
 msgstr ""
 
-#: app/Services/TransStrings.php:299
+#: app/Services/TransStrings.php:301
 msgid ""
 "You have to activate your Paymattic Pro by providing the license key bellow. "
 "If you don't have a license key please"
 msgstr ""
 
-#: app/Services/TransStrings.php:208
+#: app/Services/TransStrings.php:210
 msgid "You may add"
 msgstr ""
 
-#: app/Services/TransStrings.php:427
+#: app/Services/TransStrings.php:429
 msgid "You may find the API keys from here"
 msgstr ""
 
-#: app/Services/TransStrings.php:108
+#: app/Services/TransStrings.php:110
 msgid ""
 "You may use this shortcode in email notification, success message or in your "
 "success page content"
@@ -6034,13 +6102,13 @@ msgstr ""
 msgid "You need to login to submit this form"
 msgstr ""
 
-#: app/Services/TransStrings.php:212
+#: app/Services/TransStrings.php:214
 msgid ""
 "Your additional JS code will run after this form initialized. Please provide "
 "valid javascript code. Invalid JS code may break the Form."
 msgstr ""
 
-#: app/Modules/FormComponents/DonationComponent.php:544
+#: app/Modules/FormComponents/DonationComponent.php:555
 msgid "Your address for Gift Aid"
 msgstr ""
 
@@ -6052,7 +6120,7 @@ msgstr ""
 msgid "Your API Key is valid"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:850
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:851
 msgid ""
 "Your bank is still confirming this payment, which can take a few business "
 "days. The payment is complete once it clears."
@@ -6062,7 +6130,7 @@ msgstr ""
 msgid "Your Card Info (Powered By Stripe)"
 msgstr ""
 
-#: app/Services/TransStrings.php:440
+#: app/Services/TransStrings.php:442
 msgid "Your Cloudflare Turnstile is valid"
 msgstr ""
 
@@ -6076,11 +6144,11 @@ msgstr ""
 msgid "Your feedback is precious"
 msgstr ""
 
-#: app/Services/TransStrings.php:283
+#: app/Services/TransStrings.php:285
 msgid "Your License is Active"
 msgstr ""
 
-#: app/Services/TransStrings.php:276
+#: app/Services/TransStrings.php:278
 msgid "Your license is active! Enjoy Paymattic Pro"
 msgstr ""
 
@@ -6096,11 +6164,11 @@ msgstr ""
 msgid "Your Mailchimp API Key is valid"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:841
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:842
 msgid "Your payment could not be completed"
 msgstr ""
 
-#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:836
+#: app/Modules/PaymentMethods/Stripe/StripeHostedHandler.php:837
 msgid "Your payment is being processed"
 msgstr ""
 

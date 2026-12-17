@@ -155,6 +155,24 @@
         width: fit-content;
     }
 
+    .wpf_item_content.partially-refunded {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #F0ECFD;
+        color: #6036D4;
+        text-align: center;
+        font-family: 'Roboto', 'Inter', sans-serif;
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 16px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        width: -moz-fit-content;
+        width: fit-content;
+    }
+
     .wpf_order_items_table {
         border-collapse: collapse;
     }

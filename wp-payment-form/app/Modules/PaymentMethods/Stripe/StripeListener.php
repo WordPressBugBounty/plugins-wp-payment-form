@@ -2,7 +2,9 @@
 
 namespace WPPayForm\App\Modules\PaymentMethods\Stripe;
 
+use WPPayForm\App\Models\Meta;
 use WPPayForm\App\Models\Refund;
+use WPPayForm\App\Modules\Refund\RefundService;
 use WPPayForm\App\Models\Submission;
 use WPPayForm\App\Models\SubmissionActivity;
 use WPPayForm\App\Models\Subscription;
@@ -392,7 +394,7 @@ class StripeListener
                     'status' => 'refunded',
                 ];
 
-                $refundId = $refundModel->create($refundData);
+                $refund = $refundModel->createRefund($refundData);
 
                 $refundedMoney = $refundAmount / 100;
                 SubmissionActivity::createActivity(array(
@@ -403,7 +405,6 @@ class StripeListener
                     /* translators: 1: currency symbol, 2: refunded amount */
                     'content' => sprintf(__('Payment Refunded via Admin/Stripe. Refunded: %1$s %2$s', 'wp-payment-form'), $currencySymbol, $refundedMoney)
                 ));
-                $refund = $refundModel->getRefund($refundId);
                 do_action('wppayform/payment_refunded_stripe', $refund, $refund->form_id, $charge);
                 do_action('wppayform/payment_refunded', $refund, $refund->form_id, $charge);
             }
@@ -657,6 +658,45 @@ class StripeListener
         do_action('wppayform/subscription_payment_failed_stripe', $submission, $subscription, $submission->form_id, $data);
     }
 
+    /**
+     * Whether a partially captured charge counts its released (uncaptured) part in
+     * amount_refunded. The API version of the capture request decides this, not the
+     * version of the event, so it cannot be read from the event itself.
+     */
+    private function isReleaseCountedAsRefund($charge, $capturedAmount)
+    {
+        // Captures from API 2025-03-31 on can never refund more than was captured.
+        if ($charge->amount_refunded > $capturedAmount) {
+            return true;
+        }
+
+        // Our captures use API 2019-05-16 and record the release as a refund row
+        // keyed by the charge ID.
+        if ((new Refund())->getRefundByChargeId($charge->id)) {
+            return true;
+        }
+
+        // No row yet: a capture made outside Paymattic whose charge.captured event
+        // hasn't been handled. Older captures book the full authorization as the
+        // charge's balance transaction; newer ones book only the captured amount.
+        // A converted currency can't be compared exactly, so it keeps the default.
+        $balanceTransactionId = isset($charge->balance_transaction) && is_string($charge->balance_transaction)
+            ? $charge->balance_transaction
+            : '';
+        if (!$balanceTransactionId) {
+            return false;
+        }
+
+        $balanceTransaction = ApiRequest::retrieve('balance_transactions/' . rawurlencode($balanceTransactionId));
+        if (is_wp_error($balanceTransaction) || !empty($balanceTransaction->error) || !isset($balanceTransaction->amount)) {
+            return false;
+        }
+
+        return isset($balanceTransaction->currency, $charge->currency)
+            && strtolower($balanceTransaction->currency) === strtolower($charge->currency)
+            && (int) $balanceTransaction->amount === (int) $charge->amount;
+    }
+
     /*
      * Refactored at version 2.0
      * We are logging refunds now for both subscription and
@@ -673,6 +713,14 @@ class StripeListener
             ->where('payment_method', 'stripe')
             ->first();
 
+        // Some transactions store the PaymentIntent ID instead of the charge ID
+        // (GiveWP-migrated donations, hosted checkout without an expanded charge).
+        if (!$transaction && !empty($data->payment_intent)) {
+            $transaction = Transaction::where('charge_id', $data->payment_intent)
+                ->where('payment_method', 'stripe')
+                ->first();
+        }
+
         if (!$transaction) {
             // Not our transaction
             return;
@@ -687,7 +735,16 @@ class StripeListener
             return;
         }
 
-        $remainingAmount = $data->amount - $data->amount_refunded;
+        // Only the captured amount is refundable. A capture made with an API version
+        // before 2025-03-31 also adds the released (uncaptured) part to amount_refunded;
+        // newer ones don't. Remove it when it was counted.
+        $capturedAmount = isset($data->amount_captured) ? $data->amount_captured : $data->amount;
+        $releasedAmount = $data->amount - $capturedAmount;
+
+        $releaseCountedAsRefund = $releasedAmount > 0 && $this->isReleaseCountedAsRefund($data, $capturedAmount);
+
+        $refundedAmount = $releaseCountedAsRefund ? $data->amount_refunded - $releasedAmount : $data->amount_refunded;
+        $remainingAmount = $capturedAmount - $refundedAmount;
 
         if (GeneralSettings::isZeroDecimal($transaction->currency)) {
             $remainingAmount = intval($remainingAmount * 100);
@@ -700,6 +757,16 @@ class StripeListener
         }
 
         Transaction::where('id', $transaction->id)->update(['status' => $status]);
+
+        // Keep refund_available in step with Stripe, so a partial refund made in the
+        // Stripe dashboard caps the next refund from Paymattic. Only ever lower it:
+        // this event can arrive after a newer refund made from Paymattic.
+        $storedAvailable = Meta::where('option_id', $transaction->id)
+            ->where('meta_key', 'refund_available')
+            ->first();
+        if (!$storedAvailable || (int) $remainingAmount < (int) $storedAvailable->meta_value) {
+            (new RefundService())->updateOrCreateMeta($transaction, $transaction->form_id, (int) $remainingAmount);
+        }
 
         // PM-SEC-04: For subscription renewal refunds, skip parent-submission status
         // propagation. A refunded renewal must not flip the original submission to

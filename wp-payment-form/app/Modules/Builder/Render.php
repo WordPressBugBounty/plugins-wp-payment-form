@@ -5,6 +5,7 @@ namespace WPPayForm\App\Modules\Builder;
 use WPPayForm\Framework\Support\Arr;
 use WPPayForm\App\Services\GeneralSettings;
 use WPPayForm\App\Services\FormElementScanner;
+use WPPayForm\App\Services\SwitcherCurrency;
 use WPPayForm\App\Models\Form;
 use WPPayForm\App\Http\Controllers\FormController;
 use WPPayForm\App\Models\DemoForms;
@@ -333,6 +334,10 @@ class Render
                 <input type="hidden" name="__wpf_form_id" value="<?php echo intval($form->ID); ?>" />
                 <input type="hidden" name="__wpf_current_url" value="<?php echo esc_url($currentUrl); ?>">
                 <input type="hidden" name="__wpf_current_page_id" value="<?php echo intval(get_the_ID()); ?>">
+                <?php $switcherCurrencies = SwitcherCurrency::getAvailableCodes(Form::getFormattedElements($form->ID)); ?>
+                <?php if ($switcherCurrencies) : ?>
+                    <input type="hidden" name="<?php echo esc_attr(SwitcherCurrency::RENDER_FIELD); ?>" value="<?php echo esc_attr(SwitcherCurrency::getRenderToken($form->ID, $switcherCurrencies)); ?>">
+                <?php endif; ?>
                 <?php do_action('wppayform/form_render_start_form', $form); ?>
             <?php
         }

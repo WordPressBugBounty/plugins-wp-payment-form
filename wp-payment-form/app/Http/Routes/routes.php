@@ -85,21 +85,14 @@ $router->prefix('reports')->withPolicy('AdminPolicy')->group(function ($router) 
     $router->get('/recent-revenues', 'ReportsController@getRecentRevenue');
     $router->post('/top-customers', 'ReportsController@topCustomers');
     $router->get('/customers', 'ReportsController@customers');
-    $router->get('/customers/{customer_email}', 'ReportsController@customer');
-    $router->get('/customers/{customer_email}/profile', 'ReportsController@customerProfile');
-    $router->get('/customers/{customer_email}/engagements', 'ReportsController@customerEngagements');
+    // The customer email travels as the "email" query arg, not a path segment:
+    // an address may hold "/", "?" or "!", which no path pattern matches in
+    // both permalink modes.
+    $router->get('/customer', 'ReportsController@customer');
+    $router->get('/customer/profile', 'ReportsController@customerProfile');
+    $router->get('/customer/engagements', 'ReportsController@customerEngagements');
 });
 
-$router->prefix('dashboard')->withPolicy('FrontendUserPolicy')->group(function ($router) {
-    $router->get('/forms/formatted', 'FormsController@formatted');
-    $router->prefix('/form/{id}/entries')->group(function ($router) {
-        $router->prefix('/{entryId}')->group(function ($router) {
-            $router->get('/', 'SubmissionController@getSubmission')->int('id', 'entryId');
-            // HIGH-01: cancel route moved inside FrontendUserPolicy so unauthenticated requests are rejected
-            $router->post('/cancel-subscription', 'SubmissionController@cancelSubscription')->int('id', 'entryId');
-        });
-    });
-});
 $router->prefix('form/{id}')->withPolicy('AdminPolicy')->group(function ($router) {
     $router->get('/', 'FormController@index')->int('id');
     $router->post('/', 'FormController@store')->int('id');

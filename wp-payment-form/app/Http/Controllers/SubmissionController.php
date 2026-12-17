@@ -74,6 +74,7 @@ class SubmissionController extends Controller
 
         $currencySetting = GeneralSettings::getGlobalCurrencySettings($formId);
         $currencySetting['currency_sign'] = GeneralSettings::getCurrencySymbol($submission->currency);
+        $currencySetting['is_zero_decimal'] = GeneralSettings::isZeroDecimal((string) $submission->currency);
         $submission->currencySetting = $currencySetting;
 
         if ($submission->user_id) {
@@ -539,7 +540,8 @@ class SubmissionController extends Controller
      */
     private function assertOwnsSubmission($submission)
     {
-        if (AccessControl::hasGrandAccess()) {
+        // Paymattic admins (grand access or admin API access) manage every entry.
+        if (AccessControl::isPaymatticAdmin()) {
             return;
         }
 
